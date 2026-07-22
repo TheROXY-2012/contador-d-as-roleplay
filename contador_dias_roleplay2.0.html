@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador de Días</title>
+<style>
+  :root{
+    --sky-day-1:#4aa3e0;
+    --sky-day-2:#8fd4f0;
+    --sky-night-1:#050818;
+    --sky-night-2:#141b3c;
+    --sun:#ffd76b;
+    --moon:#e8ecf5;
+    --panel-bg:rgba(10,14,30,0.55);
+    --panel-border:rgba(255,255,255,0.18);
+    --text:#f4f6fb;
+    --accent:#ffb454;
+    --accent-2:#7bd8ff;
+    --rain-color:rgba(190,210,255,0.7);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:var(--text);
+    overflow:hidden;
+  }
+  #sky{
+    position:fixed;inset:0;
+    transition:background 2s ease;
+    z-index:0;
+  }
+  #cloudsLayer{
+    position:fixed;inset:0;z-index:1;
+    overflow:hidden;pointer-events:none;
+  }
+  .cloud{
+    position:absolute;opacity:0.6;
+    animation-name:cloudDrift;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+  }
+  .cloud svg{display:block;width:100%;height:100%;}
+  @keyframes cloudDrift{
+    from{transform:translateX(-25vw);}
+    to{transform:translateX(125vw);}
+  }
+  #stormOverlay{
+    position:fixed;inset:0;z-index:1;
+    background:linear-gradient(180deg, rgba(20,24,38,0.78), rgba(45,50,68,0.5));
+    opacity:0;transition:opacity 2s ease;
+    pointer-events:none;
+  }
+  #stormOverlay.active{opacity:1;}
+  #heatOverlay{
+    position:fixed;inset:0;z-index:1;
+    background:
+      radial-gradient(circle at 50% 100%, rgba(255,60,0,0.55), rgba(255,90,0,0.28) 40%, transparent 72%),
+      linear-gradient(0deg, rgba(200,20,0,0.4), rgba(255,140,0,0.12) 45%, transparent 80%);
+    opacity:0;transition:opacity 2s ease;
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  #heatOverlay.active{opacity:1;animation:heatPulse 2.2s ease-in-out infinite;}
+  @keyframes heatPulse{
+    0%,100%{filter:brightness(1) saturate(1);}
+    50%{filter:brightness(1.35) saturate(1.3);}
+  }
+  #sunRays{
+    position:fixed;
+    width:900px;height:900px;
+    left:50%;top:50%;
+    border-radius:50%;
+    transform:translate(-50%,-50%) rotate(0deg);
+    background:conic-gradient(from 0deg,
+      transparent 0deg, rgba(255,225,140,0.4) 7deg, transparent 15deg,
+      transparent 38deg, rgba(255,205,100,0.32) 45deg, transparent 53deg,
+      transparent 76deg, rgba(255,215,120,0.36) 83deg, transparent 91deg,
+      transparent 114deg, rgba(255,195,90,0.3) 121deg, transparent 129deg,
+      transparent 152deg, rgba(255,220,130,0.34) 159deg, transparent 167deg,
+      transparent 190deg, rgba(255,200,95,0.32) 197deg, transparent 205deg,
+      transparent 228deg, rgba(255,215,120,0.3) 235deg, transparent 243deg,
+      transparent 266deg, rgba(255,195,90,0.34) 273deg, transparent 281deg,
+      transparent 304deg, rgba(255,220,130,0.32) 311deg, transparent 319deg,
+      transparent 342deg, rgba(255,205,100,0.3) 349deg, transparent 357deg, transparent 360deg);
+    z-index:1;
+    opacity:0;
+    transition:opacity 1.6s ease;
+    mix-blend-mode:screen;
+    pointer-events:none;
+    animation:spinRays 40s linear infinite;
+  }
+  #sunRays.active{opacity:1;}
+  @keyframes spinRays{
+    from{transform:translate(-50%,-50%) rotate(0deg);}
+    to{transform:translate(-50%,-50%) rotate(360deg);}
+  }
+  #emberLayer{
+    position:fixed;inset:0;z-index:5;
+    overflow:hidden;pointer-events:none;
+    opacity:0;transition:opacity 1.4s ease;
+  }
+  #emberLayer.active{opacity:1;}
+  .ember{
+    position:absolute;bottom:-4%;border-radius:50%;
+    background:radial-gradient(circle, #fff3c4, #ff8a1e 55%, #ff3d00 100%);
+    box-shadow:0 0 10px 3px rgba(255,120,20,0.8);
+    animation-name:emberRise;
+    animation-timing-function:ease-in;
+    animation-iteration-count:infinite;
+  }
+  @keyframes emberRise{
+    0%{transform:translate(0,0) scale(1);opacity:0.95;}
+    85%{opacity:0.85;}
+    100%{transform:translate(var(--drift,20px),-110vh) scale(0.3);opacity:0;}
+  }
+  #stars{
+    position:fixed;inset:0;z-index:1;
+    opacity:0;transition:opacity 2s ease;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;background:#fff;border-radius:50%;
+    animation:twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0.2;}
+    50%{opacity:1;}
+  }
+  #celestial{
+    position:fixed;
+    width:96px;height:96px;
+    border-radius:50%;
+    z-index:3;
+    left:50%;
+    transform:translateX(-50%);
+    transition:background 1.5s ease, box-shadow 1.5s ease, transform 1.5s ease;
+    top:-120px;
+  }
+  #decor{
+    position:fixed;left:0;right:0;bottom:18%;height:11%;
+    z-index:2;pointer-events:none;
+  }
+  #decor svg{display:block;width:100%;height:100%;}
+  #ground{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    height:18%;
+    background:linear-gradient(180deg, #2b6e3f, #1a4227);
+    z-index:2;
+    transition:filter 2s ease;
+  }
+  #ground::before{
+    content:"";
+    position:absolute;top:-2px;left:0;right:0;height:6px;
+    background:linear-gradient(180deg, #3c8c53, transparent);
+  }
+  #fireflies{
+    position:fixed;inset:0;z-index:2;
+    opacity:0;transition:opacity 2s ease;
+    pointer-events:none;
+  }
+  .firefly{
+    position:absolute;width:4px;height:4px;border-radius:50%;
+    background:#dfff9b;
+    box-shadow:0 0 8px 3px rgba(223,255,155,0.8);
+    animation:floaty 6s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{transform:translate(0,0);}
+    50%{transform:translate(16px,-22px);}
+  }
+  #rainLayer{
+    position:fixed;inset:0;z-index:5;
+    overflow:hidden;pointer-events:none;
+    opacity:0;transition:opacity 1.4s ease;
+  }
+  #rainLayer.active{opacity:1;}
+  .drop{
+    position:absolute;top:-8%;width:3px;border-radius:1px;
+    background:linear-gradient(180deg, rgba(210,225,255,0), rgba(215,230,255,0.95));
+    animation-name:fall;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  @keyframes fall{
+    0%{transform:translate(0,-10vh);}
+    100%{transform:translate(-9vh,112vh);}
+  }
+  #lightningFlash{
+    position:fixed;inset:0;z-index:6;
+    background:#fff;opacity:0;pointer-events:none;
+  }
+
+  #topBar{
+    position:fixed;
+    top:24px;left:50%;
+    transform:translateX(-50%);
+    z-index:10;
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+  }
+  #hud{
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    backdrop-filter:blur(8px);
+    border-radius:30px;
+    padding:30px 60px 34px;
+    text-align:center;
+    box-shadow:0 12px 44px rgba(0,0,0,0.4);
+    min-width:340px;
+  }
+  #dayLabel{
+    font-size:clamp(4.5rem, 9vw, 8.5rem);
+    font-weight:800;
+    letter-spacing:2px;
+    margin:0;
+    line-height:1;
+    text-shadow:0 4px 24px rgba(0,0,0,0.45);
+  }
+  #clock{
+    font-size:clamp(2rem, 4vw, 3.2rem);
+    font-weight:700;
+    margin-top:10px;
+    color:var(--accent-2);
+    letter-spacing:3px;
+  }
+  #phaseTag{
+    font-size:1.15rem;
+    text-transform:uppercase;
+    letter-spacing:5px;
+    opacity:0.85;
+    margin-top:10px;
+    font-weight:600;
+  }
+  #eventBadge, #customEventBadge{
+    display:none;
+    margin:12px auto 0;
+    font-size:1.35rem;
+    padding:10px 26px;
+    border-radius:24px;
+    background:rgba(255,255,255,0.14);
+    letter-spacing:1.5px;
+    width:fit-content;
+    font-weight:800;
+    box-shadow:0 4px 18px rgba(0,0,0,0.3);
+    animation:badgePulse 1.8s ease-in-out infinite;
+  }
+  #eventBadge.rain{
+    background:rgba(90,150,255,0.35);
+    border:1px solid rgba(150,190,255,0.6);
+    color:#eaf3ff;
+  }
+  #eventBadge.heat{
+    background:rgba(255,90,30,0.4);
+    border:1px solid rgba(255,160,60,0.7);
+    color:#fff2e0;
+    text-shadow:0 0 10px rgba(255,120,30,0.8);
+  }
+  #customEventBadge{
+    background:rgba(200,110,255,0.32);
+    border:1px solid rgba(220,150,255,0.6);
+    color:#f6ebff;
+  }
+  @keyframes badgePulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.05);}
+  }
+
+  #forecastPanel{
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    backdrop-filter:blur(8px);
+    border-radius:22px;
+    padding:18px 22px;
+    min-width:210px;
+    max-width:250px;
+    box-shadow:0 12px 44px rgba(0,0,0,0.4);
+  }
+  #forecastPanel h4{
+    margin:0 0 10px;
+    font-size:0.95rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:0.75;
+    font-weight:700;
+  }
+  .fRow{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:0.85rem;
+    padding:6px 0;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .fRow:last-child{border-bottom:none;}
+  .fDay{opacity:0.7;font-weight:600;white-space:nowrap;}
+  .fInfo{text-align:right;font-weight:600;}
+
+  #progressBar{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(700px, 90vw);
+    z-index:10;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    backdrop-filter:blur(8px);
+    border-radius:18px;
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  #clockIcon{
+    width:34px;height:34px;flex-shrink:0;
+  }
+  #barTrack{
+    flex:1;
+    height:16px;
+    background:rgba(255,255,255,0.15);
+    border-radius:10px;
+    overflow:hidden;
+    position:relative;
+  }
+  #barFill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius:10px;
+    transition:width 0.3s linear, background 1s ease;
+  }
+  #barPercent{
+    font-size:0.85rem;
+    opacity:0.8;
+    min-width:42px;
+    text-align:right;
+  }
+
+  #controls{
+    position:fixed;
+    top:24px;
+    right:24px;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .ctrlBtn{
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    backdrop-filter:blur(8px);
+    color:var(--text);
+    padding:14px 22px;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:1rem;
+    font-weight:600;
+    transition:transform 0.15s ease, background 0.2s ease;
+    text-align:left;
+  }
+  .ctrlBtn:hover{
+    transform:translateY(-2px);
+    background:rgba(255,255,255,0.15);
+  }
+
+  #modalOverlay, #modalOverlay3{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.6);
+    z-index:100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  #modalOverlay.show, #modalOverlay3.show{display:flex;}
+  .modal{
+    background:#12162b;
+    border:1px solid var(--panel-border);
+    border-radius:18px;
+    padding:26px 28px;
+    width:min(440px, 92vw);
+    max-height:88vh;
+    overflow-y:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal h3{
+    margin-top:0;
+    font-size:1.2rem;
+  }
+  .modal p{font-size:0.9rem;}
+  .modal label{
+    display:block;
+    font-size:0.85rem;
+    margin:14px 0 6px;
+    opacity:0.85;
+  }
+  .modal input[type="number"],
+  .modal input[type="text"],
+  .modal input[type="file"]{
+    width:100%;
+    padding:9px 10px;
+    border-radius:8px;
+    border:1px solid var(--panel-border);
+    background:rgba(255,255,255,0.06);
+    color:var(--text);
+    font-size:0.95rem;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .modal-actions button{
+    flex:1;
+    min-width:120px;
+    padding:10px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    font-size:0.88rem;
+  }
+  .btn-confirm{background:var(--accent);color:#1a1200;}
+  .btn-cancel{background:rgba(255,255,255,0.12);color:var(--text);}
+
+  #volRow{display:flex;align-items:center;gap:8px;}
+  #volRow input[type="range"]{flex:1;}
+
+  small.hint{
+    display:block;
+    font-size:0.72rem;
+    opacity:0.55;
+    margin-top:4px;
+  }
+
+  .customEventItem{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:7px 0;
+    font-size:0.83rem;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .customEventItem:last-child{border-bottom:none;}
+  .delCustomEvent{
+    background:rgba(255,80,80,0.25);
+    border:1px solid rgba(255,120,120,0.5);
+    color:#ffdede;
+    border-radius:8px;
+    padding:4px 9px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:0.8rem;
+    flex-shrink:0;
+  }
+  #customEventsList{margin-top:6px;}
+
+  @media (max-width:600px){
+    #topBar{flex-direction:column;align-items:center;width:92vw;}
+    #hud{padding:20px 20px 24px;min-width:0;width:100%;border-radius:22px;}
+    #dayLabel{font-size:clamp(3rem, 15vw, 4.2rem);}
+    #clock{font-size:clamp(1.5rem, 7vw, 2rem);}
+    #phaseTag{font-size:0.85rem;letter-spacing:3px;}
+    #eventBadge, #customEventBadge{font-size:1rem;padding:8px 18px;}
+    #forecastPanel{width:100%;max-width:100%;min-width:0;padding:14px 18px;}
+    #controls{top:auto;bottom:110px;right:12px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw;}
+    .ctrlBtn{padding:9px 12px;font-size:0.8rem;}
+    #progressBar{padding:12px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="sky"></div>
+<div id="cloudsLayer"></div>
+<div id="stormOverlay"></div>
+<div id="heatOverlay"></div>
+<div id="sunRays"></div>
+<div id="stars"></div>
+<div id="celestial"></div>
+<div id="decor">
+  <svg viewBox="0 0 1000 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="0,120 0,70 90,30 200,80 320,15 430,75 560,35 680,85 800,40 900,78 1000,50 1000,120" fill="rgba(8,18,14,0.38)"/>
+    <polygon points="0,120 0,95 140,60 260,100 400,55 540,100 700,65 860,100 1000,80 1000,120" fill="rgba(6,14,10,0.5)"/>
+  </svg>
+</div>
+<div id="ground"></div>
+<div id="fireflies"></div>
+<div id="rainLayer"></div>
+<div id="emberLayer"></div>
+<div id="lightningFlash"></div>
+
+<div id="topBar">
+  <div id="hud">
+    <p id="dayLabel">Día 1</p>
+    <div id="clock">12:00 AM</div>
+    <div id="phaseTag">Amanecer</div>
+    <div id="eventBadge"></div>
+    <div id="customEventBadge"></div>
+  </div>
+  <div id="forecastPanel">
+    <h4>🗓 Previsión</h4>
+    <div id="forecastRows"></div>
+  </div>
+</div>
+
+<div id="controls">
+  <button class="ctrlBtn" id="btnTeleport">🌀 Ir a un día</button>
+  <button class="ctrlBtn" id="btnMusic">🎵 Música</button>
+  <button class="ctrlBtn" id="btnEvent">🎲 Evento</button>
+  <button class="ctrlBtn" id="btnPause">⏸ Pausar</button>
+</div>
+
+<div id="progressBar">
+  <svg id="clockIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="10" stroke="#f4f6fb" stroke-width="1.6"/>
+    <path d="M12 7v5l3 2" stroke="#ffb454" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div id="barTrack"><div id="barFill"></div></div>
+  <div id="barPercent">0%</div>
+</div>
+
+<!-- Modal: Teletransporte -->
+<div id="modalOverlay">
+  <div class="modal" id="modalTeleport">
+    <h3>Ir directo a un día</h3>
+    <label for="inputDay">Número de día</label>
+    <input type="number" id="inputDay" min="1" value="1">
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelTeleport">Cancelar</button>
+      <button class="btn-confirm" id="confirmTeleport">Ir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Música -->
+<div id="modalOverlay2" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;display:none;align-items:center;justify-content:center;">
+  <div class="modal">
+    <h3>Configurar música</h3>
+    <label>Música de día (MP3)</label>
+    <input type="file" id="fileDayMusic" accept="audio/mp3,audio/mpeg">
+    <label>Música de noche (MP3)</label>
+    <input type="file" id="fileNightMusic" accept="audio/mp3,audio/mpeg">
+    <label>Música de lluvia (MP3)</label>
+    <input type="file" id="fileRainMusic" accept="audio/mp3,audio/mpeg">
+    <label>Música de ola de calor (MP3)</label>
+    <input type="file" id="fileHeatMusic" accept="audio/mp3,audio/mpeg">
+    <label>Mensaje de voz al iniciar un evento de clima (MP3)</label>
+    <input type="file" id="fileVoiceMsg" accept="audio/mp3,audio/mpeg">
+    <label>Volumen</label>
+    <div id="volRow">
+      <span>🔈</span>
+      <input type="range" id="volumeRange" min="0" max="100" value="50">
+      <span>🔊</span>
+    </div>
+    <small class="hint">Los archivos se cargan localmente. La música de lluvia/calor suena mientras el evento esté activo, y el mensaje de voz se reproduce una vez al iniciar un evento de clima. No se guardan al recargar la página.</small>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="closeMusic">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Evento -->
+<div id="modalOverlay3">
+  <div class="modal">
+    <h3>Provocar un evento</h3>
+    <p style="opacity:0.75;margin-top:-6px;">Clima actual: <strong id="currentEventText">Ninguno</strong></p>
+    <p style="opacity:0.75;margin-top:-10px;">Evento especial: <strong id="customEventText">Ninguno</strong></p>
+    <small class="hint">Cada 2 a 5 días (cada 3 más o menos) el juego lanza un evento de clima por su cuenta: lluvia u ola de calor. Aquí también puedes forzar uno tú mismo, y dura hasta que empiece el siguiente día.</small>
+    <div class="modal-actions">
+      <button class="btn-confirm" id="triggerRain">🌧 Lluvia</button>
+      <button class="btn-confirm" id="triggerHeat">🔥 Ola de calor</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" id="triggerRandom">🎲 Aleatorio</button>
+      <button class="btn-cancel" id="triggerEnd">Terminar evento</button>
+    </div>
+
+    <hr style="opacity:0.15;margin:20px 0;">
+    <h3 style="font-size:1.05rem;">Añadir a la previsión</h3>
+    <small class="hint">Aquí programas tus propios eventos (lotería, subasta, lo que quieras) para un día concreto. Estos NO son aleatorios: los defines tú. La previsión aleatoria solo aplica a lluvia y ola de calor.</small>
+    <label for="inputCustomDay">Día</label>
+    <input type="number" id="inputCustomDay" min="1" value="1">
+    <label for="inputCustomName">Nombre del evento</label>
+    <input type="text" id="inputCustomName" placeholder="Ej: Lotería semanal">
+    <label>Música (MP3)</label>
+    <input type="file" id="fileCustomMusic" accept="audio/mp3,audio/mpeg">
+    <label>Voz / anuncio (MP3)</label>
+    <input type="file" id="fileCustomVoice" accept="audio/mp3,audio/mpeg">
+    <div class="modal-actions">
+      <button class="btn-confirm" id="addCustomEvent">➕ Añadir a la previsión</button>
+    </div>
+    <div id="customEventsList"></div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" id="closeEvent">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audioDay" loop></audio>
+<audio id="audioNight" loop></audio>
+<audio id="audioRain" loop></audio>
+<audio id="audioHeat" loop></audio>
+<audio id="audioVoice"></audio>
+<audio id="audioCustom" loop></audio>
+<audio id="audioCustomVoice"></audio>
+
+<script>
+(function(){
+  // ---------- CONFIG ----------
+  const DAY_MS = 15 * 60 * 1000;      // 15 minutos de día
+  const NIGHT_MS = 2 * 60 * 1000;     // 2 minutos de noche
+  const CYCLE_MS = DAY_MS + NIGHT_MS;
+  const HOURS_IN_DAY = 24;
+  const FORECAST_DAYS = 5;
+
+  const EVENT_MIN_GAP = 2;            // mínimo de días entre eventos de clima
+  const EVENT_MAX_GAP = 5;            // máximo de días entre eventos (media ~3)
+
+  // Estado: usamos un "tiempo virtual" en ms desde el día 1, hora 0.
+  let virtualMs = 0;
+  let lastRealTs = performance.now();
+  let paused = false;
+
+  // Estado de eventos climáticos
+  let weatherEvent = null;      // null | 'rain' | 'heat'
+  let eventEndsAtDay = null;
+  let currentDayNumber = 0;
+  let lightningTimer = null;
+
+  // Previsión de clima: se planifica POR ADELANTADO para poder mostrarla
+  let weatherSchedule = {};      // { diaNumero: 'rain' | 'heat' }
+  let plannedUpTo = 0;
+  let cursorNextEventDay = 1 + randInt(EVENT_MIN_GAP, EVENT_MAX_GAP);
+
+  // Eventos personalizados (lotería, subasta, etc.) - los define el usuario, no son aleatorios
+  let customEvents = {};         // { diaNumero: {name, musicURL, voiceURL} }
+  let activeCustomEvent = null;  // { day, name }
+
+  function randInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---------- ELEMENTOS ----------
+  const sky = document.getElementById('sky');
+  const stars = document.getElementById('stars');
+  const celestial = document.getElementById('celestial');
+  const sunRays = document.getElementById('sunRays');
+  const ground = document.getElementById('ground');
+  const dayLabel = document.getElementById('dayLabel');
+  const clockEl = document.getElementById('clock');
+  const phaseTag = document.getElementById('phaseTag');
+  const eventBadge = document.getElementById('eventBadge');
+  const customEventBadge = document.getElementById('customEventBadge');
+  const barFill = document.getElementById('barFill');
+  const barPercent = document.getElementById('barPercent');
+  const fireflies = document.getElementById('fireflies');
+  const rainLayer = document.getElementById('rainLayer');
+  const stormOverlay = document.getElementById('stormOverlay');
+  const heatOverlay = document.getElementById('heatOverlay');
+  const lightningFlash = document.getElementById('lightningFlash');
+  const cloudsLayer = document.getElementById('cloudsLayer');
+  const forecastRows = document.getElementById('forecastRows');
+
+  const audioDay = document.getElementById('audioDay');
+  const audioNight = document.getElementById('audioNight');
+  const audioRain = document.getElementById('audioRain');
+  const audioHeat = document.getElementById('audioHeat');
+  const audioVoice = document.getElementById('audioVoice');
+  const audioCustom = document.getElementById('audioCustom');
+  const audioCustomVoice = document.getElementById('audioCustomVoice');
+
+  // ---------- ESTRELLAS ----------
+  function buildStars(n){
+    stars.innerHTML = '';
+    for(let i=0;i<n;i++){
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random()*2 + 1;
+      s.style.width = size+'px';
+      s.style.height = size+'px';
+      s.style.left = Math.random()*100 + '%';
+      s.style.top = Math.random()*70 + '%';
+      s.style.animationDelay = (Math.random()*3)+'s';
+      stars.appendChild(s);
+    }
+  }
+  buildStars(120);
+
+  // ---------- LUCIÉRNAGAS ----------
+  function buildFireflies(n){
+    fireflies.innerHTML = '';
+    for(let i=0;i<n;i++){
+      const f = document.createElement('div');
+      f.className = 'firefly';
+      f.style.left = Math.random()*100 + '%';
+      f.style.top = (60 + Math.random()*25) + '%';
+      f.style.animationDelay = (Math.random()*6)+'s';
+      f.style.animationDuration = (4 + Math.random()*4)+'s';
+      fireflies.appendChild(f);
+    }
+  }
+  buildFireflies(16);
+
+  // ---------- NUBES DECORATIVAS ----------
+  const CLOUD_SVG = '<svg viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="50" rx="55" ry="28" fill="#fff"/><ellipse cx="112" cy="34" rx="46" ry="34" fill="#fff"/><ellipse cx="152" cy="50" rx="40" ry="24" fill="#fff"/><ellipse cx="92" cy="56" rx="72" ry="24" fill="#fff"/></svg>';
+  function buildClouds(n){
+    cloudsLayer.innerHTML = '';
+    for(let i=0;i<n;i++){
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      const w = 140 + Math.random()*140;
+      c.style.width = w+'px';
+      c.style.height = (w*0.4)+'px';
+      c.style.top = (4 + Math.random()*28) + '%';
+      const dur = 90 + Math.random()*90;
+      c.style.animationDuration = dur+'s';
+      c.style.animationDelay = (-Math.random()*dur)+'s';
+      c.style.opacity = (0.35 + Math.random()*0.35).toFixed(2);
+      c.innerHTML = CLOUD_SVG;
+      cloudsLayer.appendChild(c);
+    }
+  }
+  buildClouds(6);
+
+  // ---------- LLUVIA ----------
+  function buildRain(n){
+    rainLayer.innerHTML = '';
+    for(let i=0;i<n;i++){
+      const d = document.createElement('div');
+      d.className = 'drop';
+      d.style.left = Math.random()*100 + '%';
+      d.style.height = (14 + Math.random()*22) + 'px';
+      const dur = 0.45 + Math.random()*0.5;
+      d.style.animationDuration = dur+'s';
+      d.style.animationDelay = (-Math.random()*dur)+'s';
+      rainLayer.appendChild(d);
+    }
+  }
+  buildRain(160);
+
+  // ---------- BRASAS (evento de calor infernal) ----------
+  const emberLayer = document.getElementById('emberLayer');
+  function buildEmbers(n){
+    emberLayer.innerHTML = '';
+    for(let i=0;i<n;i++){
+      const e = document.createElement('div');
+      e.className = 'ember';
+      const size = 3 + Math.random()*6;
+      e.style.width = size+'px';
+      e.style.height = size+'px';
+      e.style.left = Math.random()*100 + '%';
+      e.style.setProperty('--drift', (Math.random()*80-40)+'px');
+      const dur = 3.5 + Math.random()*4;
+      e.style.animationDuration = dur+'s';
+      e.style.animationDelay = (-Math.random()*dur)+'s';
+      emberLayer.appendChild(e);
+    }
+  }
+  buildEmbers(45);
+
+  // ---------- PLANIFICACIÓN DE LA PREVISIÓN (solo lluvia/calor son aleatorias) ----------
+  function planWeatherUpTo(targetDay){
+    while(plannedUpTo < targetDay){
+      plannedUpTo++;
+      if(plannedUpTo === cursorNextEventDay){
+        const type = Math.random() < 0.5 ? 'rain' : 'heat';
+        weatherSchedule[plannedUpTo] = type;
+        cursorNextEventDay = plannedUpTo + 1 + randInt(EVENT_MIN_GAP, EVENT_MAX_GAP);
+      }
+    }
+  }
+
+  function renderForecastPanel(baseDay){
+    planWeatherUpTo(baseDay + FORECAST_DAYS);
+    let html = '';
+    for(let i=1;i<=FORECAST_DAYS;i++){
+      const d = baseDay + i;
+      const tags = [];
+      if(weatherSchedule[d] === 'rain') tags.push('🌧 Lluvia');
+      else if(weatherSchedule[d] === 'heat') tags.push('🔥 Calor');
+      if(customEvents[d]) tags.push('🎪 ' + escapeHtml(customEvents[d].name));
+      if(tags.length === 0) tags.push('☀️ Despejado');
+      html += `<div class="fRow"><span class="fDay">Día ${d}</span><span class="fInfo">${tags.join(' · ')}</span></div>`;
+    }
+    forecastRows.innerHTML = html;
+  }
+
+  // ---------- LOOP PRINCIPAL ----------
+  function tick(now){
+    if(!paused){
+      const delta = now - lastRealTs;
+      virtualMs += delta;
+    }
+    lastRealTs = now;
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  function render(){
+    const totalCycleIndex = Math.floor(virtualMs / CYCLE_MS);
+    const dayNumber = totalCycleIndex + 1;
+    const posInCycle = virtualMs % CYCLE_MS;
+
+    const isDay = posInCycle < DAY_MS;
+    const phaseProgress = isDay ? (posInCycle / DAY_MS) : ((posInCycle - DAY_MS) / NIGHT_MS);
+
+    const hourFloat = (posInCycle / CYCLE_MS) * HOURS_IN_DAY;
+    let hour24 = Math.floor(hourFloat);
+    let minute = Math.floor((hourFloat - hour24) * 60);
+    if(hour24 >= 24) hour24 = 23;
+
+    let ampm = hour24 < 12 ? 'AM' : 'PM';
+    let hour12 = hour24 % 12;
+    if(hour12 === 0) hour12 = 12;
+    const hh = String(hour12).padStart(2,'0');
+    const mm = String(minute).padStart(2,'0');
+
+    dayLabel.textContent = 'Día ' + dayNumber;
+    clockEl.textContent = hh + ':' + mm + ' ' + ampm;
+
+    const phaseInfo = getPhaseInfo(isDay, phaseProgress);
+    phaseTag.textContent = phaseInfo.icon + ' ' + phaseInfo.tag;
+
+    const overallPct = (posInCycle / CYCLE_MS) * 100;
+    barFill.style.width = overallPct.toFixed(1) + '%';
+    barPercent.textContent = Math.floor(overallPct) + '%';
+
+    // ---- Gestión de eventos por cambio de día ----
+    if(dayNumber !== currentDayNumber){
+      currentDayNumber = dayNumber;
+      planWeatherUpTo(dayNumber + FORECAST_DAYS);
+      renderForecastPanel(dayNumber);
+
+      if(activeCustomEvent && activeCustomEvent.day !== dayNumber){
+        endCustomEvent();
+      }
+      if(!weatherEvent && weatherSchedule[dayNumber]){
+        startEvent(weatherSchedule[dayNumber]);
+      }
+      if(customEvents[dayNumber] && (!activeCustomEvent || activeCustomEvent.day !== dayNumber)){
+        startCustomEvent(dayNumber);
+      }
+    }
+    if(weatherEvent && eventEndsAtDay !== null && dayNumber >= eventEndsAtDay){
+      endEvent();
+    }
+
+    updateVisuals(isDay, phaseProgress);
+    updateMusic(isDay);
+  }
+
+  function getPhaseInfo(isDay, t){
+    if(isDay){
+      if(t < 0.12) return {tag:'Amanecer', icon:'🌅'};
+      if(t < 0.32) return {tag:'Mañana', icon:'🌤️'};
+      if(t < 0.62) return {tag:'Mediodía', icon:'☀️'};
+      if(t < 0.85) return {tag:'Tarde', icon:'🌆'};
+      return {tag:'Atardecer', icon:'🌇'};
+    }
+    return {tag:'Noche', icon:'🌙'};
+  }
+
+  const DAY_KEYFRAMES = [
+    {t:0.00, top:'#1c2b4a', bottom:'#ff9a5c', sun:'#ffb26b'},
+    {t:0.12, top:'#4aa3e0', bottom:'#a9e0f5', sun:'#ffe28a'},
+    {t:0.32, top:'#2f8fd6', bottom:'#8fd4f0', sun:'#fff3c0'},
+    {t:0.62, top:'#4d8fc4', bottom:'#ffc98a', sun:'#ffb45e'},
+    {t:0.85, top:'#2a2350', bottom:'#ff7a5c', sun:'#ff7a3c'},
+    {t:1.00, top:'#2a2350', bottom:'#ff7a5c', sun:'#ff7a3c'}
+  ];
+  function interpDayFrame(t){
+    for(let i=0;i<DAY_KEYFRAMES.length-1;i++){
+      const a = DAY_KEYFRAMES[i], b = DAY_KEYFRAMES[i+1];
+      if(t >= a.t && t <= b.t){
+        const p = (t - a.t) / ((b.t - a.t) || 1);
+        return {
+          top: lerpColor(a.top, b.top, p),
+          bottom: lerpColor(a.bottom, b.bottom, p),
+          sun: lerpColor(a.sun, b.sun, p)
+        };
+      }
+    }
+    return DAY_KEYFRAMES[DAY_KEYFRAMES.length-1];
+  }
+
+  function updateVisuals(isDay, phaseProgress){
+    if(isDay){
+      const t = phaseProgress;
+      const frame = interpDayFrame(t);
+      let skyTop = frame.top, skyBottom = frame.bottom, sunColor = frame.sun;
+
+      const isHeat = weatherEvent === 'heat';
+      if(isHeat){
+        sunColor = lerpColor(sunColor, '#fff6d0', 0.55);
+      }
+
+      sky.style.background = `linear-gradient(180deg, ${skyTop}, ${skyBottom})`;
+      stars.style.opacity = t < 0.12 ? (1 - t/0.12)*0.4 : (t > 0.85 ? (t-0.85)/0.15*0.4 : 0);
+
+      const arcX = 10 + phaseProgress * 80;
+      const arcY = 85 - Math.sin(phaseProgress * Math.PI) * 75;
+      celestial.style.left = arcX + '%';
+      celestial.style.top = arcY + 'vh';
+      celestial.style.background = `radial-gradient(circle at 35% 35%, #fff6d0, ${sunColor})`;
+
+      if(isHeat){
+        celestial.style.transform = 'translateX(-50%) scale(1.32)';
+        celestial.style.boxShadow = `0 0 90px 34px ${sunColor}aa, 0 0 150px 60px rgba(255,110,20,0.4)`;
+      } else {
+        celestial.style.transform = 'translateX(-50%)';
+        celestial.style.boxShadow = `0 0 60px 20px ${sunColor}66`;
+      }
+
+      sunRays.style.left = arcX + '%';
+      sunRays.style.top = `calc(${arcY}vh + 48px)`;
+      sunRays.classList.toggle('active', isHeat);
+    } else {
+      const t = phaseProgress;
+      sky.style.background = `linear-gradient(180deg, var(--sky-night-1), var(--sky-night-2))`;
+      stars.style.opacity = 1;
+
+      const arcX = 10 + t * 80;
+      const arcY = 85 - Math.sin(t * Math.PI) * 65;
+      celestial.style.left = arcX + '%';
+      celestial.style.top = arcY + 'vh';
+      celestial.style.transform = 'translateX(-50%)';
+      celestial.style.background = `radial-gradient(circle at 35% 35%, #ffffff, var(--moon))`;
+      celestial.style.boxShadow = `0 0 40px 12px rgba(230,235,255,0.35)`;
+
+      sunRays.classList.remove('active');
+    }
+
+    // Luciérnagas solo de noche y sin lluvia
+    fireflies.classList.toggle('active', !isDay && weatherEvent !== 'rain');
+
+    // Suelo: combina ciclo día/noche con el evento activo
+    if(weatherEvent === 'rain'){
+      ground.style.filter = isDay ? 'brightness(0.7) saturate(1.15)' : 'brightness(0.28) saturate(1.1)';
+    } else if(weatherEvent === 'heat'){
+      ground.style.filter = isDay ? 'brightness(1.15) saturate(0.8)' : 'brightness(0.5) saturate(0.9)';
+    } else {
+      ground.style.filter = isDay ? 'brightness(1)' : 'brightness(0.45)';
+    }
+  }
+
+  function lerpColor(hex1, hex2, t){
+    const c1 = hexToRgb(hex1), c2 = hexToRgb(hex2);
+    const r = Math.round(c1.r + (c2.r-c1.r)*t);
+    const g = Math.round(c1.g + (c2.g-c1.g)*t);
+    const b = Math.round(c1.b + (c2.b-c1.b)*t);
+    return `rgb(${r},${g},${b})`;
+  }
+  function hexToRgb(hex){
+    hex = hex.replace('#','');
+    if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
+    const num = parseInt(hex,16);
+    return { r:(num>>16)&255, g:(num>>8)&255, b:num&255 };
+  }
+
+  // ---------- EVENTOS CLIMÁTICOS ----------
+  function startEvent(type){
+    weatherEvent = type;
+    eventEndsAtDay = currentDayNumber + 1;
+
+    eventBadge.style.display = 'inline-block';
+    eventBadge.textContent = type === 'rain' ? '🌧 Lluvia' : '🔥 Ola de calor infernal';
+    eventBadge.classList.remove('rain','heat');
+    eventBadge.classList.add(type);
+
+    rainLayer.classList.toggle('active', type === 'rain');
+    stormOverlay.classList.toggle('active', type === 'rain');
+    heatOverlay.classList.toggle('active', type === 'heat');
+    emberLayer.classList.toggle('active', type === 'heat');
+
+    if(type === 'rain'){
+      startLightning();
+    } else {
+      stopLightning();
+    }
+
+    currentPhaseAudio = null; // fuerza reevaluar la música
+
+    if(audioVoice.src){
+      audioVoice.currentTime = 0;
+      audioVoice.play().catch(()=>{});
+    }
+
+    refreshEventModalText();
+  }
+
+  function endEvent(){
+    weatherEvent = null;
+    eventEndsAtDay = null;
+    eventBadge.style.display = 'none';
+    eventBadge.classList.remove('rain','heat');
+    rainLayer.classList.remove('active');
+    stormOverlay.classList.remove('active');
+    heatOverlay.classList.remove('active');
+    emberLayer.classList.remove('active');
+    sunRays.classList.remove('active');
+    stopLightning();
+    currentPhaseAudio = null;
+    refreshEventModalText();
+  }
+
+  function startLightning(){
+    if(lightningTimer) return;
+    lightningTimer = setInterval(()=>{
+      if(weatherEvent === 'rain' && Math.random() < 0.45){
+        flashLightning();
+      }
+    }, 2500);
+  }
+  function stopLightning(){
+    if(lightningTimer){
+      clearInterval(lightningTimer);
+      lightningTimer = null;
+    }
+  }
+  function flashLightning(){
+    lightningFlash.style.transition = 'none';
+    lightningFlash.style.opacity = '0.85';
+    requestAnimationFrame(()=>{
+      lightningFlash.style.transition = 'opacity 0.4s ease';
+      lightningFlash.style.opacity = '0';
+    });
+  }
+
+  // ---------- EVENTOS PERSONALIZADOS (previsión manual: lotería, subasta...) ----------
+  function startCustomEvent(day){
+    const ev = customEvents[day];
+    if(!ev) return;
+    activeCustomEvent = { day, name: ev.name };
+
+    customEventBadge.style.display = 'inline-block';
+    customEventBadge.textContent = '🎪 ' + ev.name;
+
+    audioCustom.pause();
+    if(ev.musicURL){
+      audioCustom.src = ev.musicURL;
+      audioCustom.currentTime = 0;
+      audioCustom.volume = volumeRange.value/100;
+      if(!paused) audioCustom.play().catch(()=>{});
+    } else {
+      audioCustom.removeAttribute('src');
+    }
+
+    if(ev.voiceURL){
+      audioCustomVoice.src = ev.voiceURL;
+      audioCustomVoice.currentTime = 0;
+      audioCustomVoice.volume = volumeRange.value/100;
+      audioCustomVoice.play().catch(()=>{});
+    }
+
+    currentPhaseAudio = null;
+    refreshEventModalText();
+  }
+
+  function endCustomEvent(){
+    activeCustomEvent = null;
+    customEventBadge.style.display = 'none';
+    audioCustom.pause();
+    currentPhaseAudio = null;
+    refreshEventModalText();
+  }
+
+  // ---------- MÚSICA ----------
+  let currentPhaseAudio = null;
+  function updateMusic(isDay){
+    let target;
+    if(activeCustomEvent && audioCustom.src) target = audioCustom;
+    else if(weatherEvent === 'rain') target = audioRain;
+    else if(weatherEvent === 'heat') target = audioHeat;
+    else target = isDay ? audioDay : audioNight;
+
+    if(currentPhaseAudio !== target){
+      currentPhaseAudio = target;
+      [audioDay, audioNight, audioRain, audioHeat, audioCustom].forEach(a=>{
+        if(a !== target && a.src) a.pause();
+      });
+      if(target.src && target.paused && !paused){
+        target.play().catch(()=>{});
+      }
+    }
+  }
+
+  // ---------- CONTROLES ----------
+  const btnTeleport = document.getElementById('btnTeleport');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const inputDay = document.getElementById('inputDay');
+  const confirmTeleport = document.getElementById('confirmTeleport');
+  const cancelTeleport = document.getElementById('cancelTeleport');
+
+  btnTeleport.addEventListener('click', ()=>{
+    modalOverlay.classList.add('show');
+  });
+  cancelTeleport.addEventListener('click', ()=>{
+    modalOverlay.classList.remove('show');
+  });
+  confirmTeleport.addEventListener('click', ()=>{
+    let d = parseInt(inputDay.value, 10);
+    if(isNaN(d) || d < 1) d = 1;
+    virtualMs = (d - 1) * CYCLE_MS;
+
+    if(weatherEvent) endEvent();
+    if(activeCustomEvent) endCustomEvent();
+    currentDayNumber = -1; // fuerza reevaluar el día al renderizar
+
+    lastRealTs = performance.now();
+    modalOverlay.classList.remove('show');
+    render();
+  });
+
+  const btnPause = document.getElementById('btnPause');
+  btnPause.addEventListener('click', ()=>{
+    paused = !paused;
+    btnPause.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
+    if(paused){
+      audioDay.pause();
+      audioNight.pause();
+      audioRain.pause();
+      audioHeat.pause();
+      audioCustom.pause();
+    } else {
+      lastRealTs = performance.now();
+      currentPhaseAudio = null;
+    }
+  });
+
+  const btnMusic = document.getElementById('btnMusic');
+  const modalOverlay2 = document.getElementById('modalOverlay2');
+  const closeMusic = document.getElementById('closeMusic');
+  btnMusic.addEventListener('click', ()=>{ modalOverlay2.style.display = 'flex'; });
+  closeMusic.addEventListener('click', ()=>{ modalOverlay2.style.display = 'none'; });
+
+  const fileDayMusic = document.getElementById('fileDayMusic');
+  const fileNightMusic = document.getElementById('fileNightMusic');
+  const fileRainMusic = document.getElementById('fileRainMusic');
+  const fileHeatMusic = document.getElementById('fileHeatMusic');
+  const fileVoiceMsg = document.getElementById('fileVoiceMsg');
+  const volumeRange = document.getElementById('volumeRange');
+
+  function wireFileInput(input, audioEl){
+    input.addEventListener('change', (e)=>{
+      const f = e.target.files[0];
+      if(f){
+        audioEl.src = URL.createObjectURL(f);
+        audioEl.volume = volumeRange.value/100;
+      }
+    });
+  }
+  wireFileInput(fileDayMusic, audioDay);
+  wireFileInput(fileNightMusic, audioNight);
+  wireFileInput(fileRainMusic, audioRain);
+  wireFileInput(fileHeatMusic, audioHeat);
+  wireFileInput(fileVoiceMsg, audioVoice);
+
+  volumeRange.addEventListener('input', ()=>{
+    const v = volumeRange.value/100;
+    audioDay.volume = v;
+    audioNight.volume = v;
+    audioRain.volume = v;
+    audioHeat.volume = v;
+    audioVoice.volume = v;
+    audioCustom.volume = v;
+    audioCustomVoice.volume = v;
+  });
+
+  // ---- Modal de evento ----
+  const btnEvent = document.getElementById('btnEvent');
+  const modalOverlay3 = document.getElementById('modalOverlay3');
+  const closeEvent = document.getElementById('closeEvent');
+  const currentEventText = document.getElementById('currentEventText');
+  const customEventText = document.getElementById('customEventText');
+  const triggerRain = document.getElementById('triggerRain');
+  const triggerHeat = document.getElementById('triggerHeat');
+  const triggerRandom = document.getElementById('triggerRandom');
+  const triggerEnd = document.getElementById('triggerEnd');
+
+  function refreshEventModalText(){
+    currentEventText.textContent = weatherEvent === 'rain' ? '🌧 Lluvia'
+      : weatherEvent === 'heat' ? '🔥 Ola de calor'
+      : 'Ninguno';
+    customEventText.textContent = activeCustomEvent ? ('🎪 ' + activeCustomEvent.name) : 'Ninguno';
+  }
+
+  btnEvent.addEventListener('click', ()=>{
+    refreshEventModalText();
+    renderCustomEventsList();
+    modalOverlay3.classList.add('show');
+  });
+  closeEvent.addEventListener('click', ()=> modalOverlay3.classList.remove('show'));
+  triggerRain.addEventListener('click', ()=> startEvent('rain'));
+  triggerHeat.addEventListener('click', ()=> startEvent('heat'));
+  triggerRandom.addEventListener('click', ()=> startEvent(Math.random()<0.5 ? 'rain':'heat'));
+  triggerEnd.addEventListener('click', ()=> endEvent());
+
+  // ---- Añadir a la previsión (eventos personalizados) ----
+  const inputCustomDay = document.getElementById('inputCustomDay');
+  const inputCustomName = document.getElementById('inputCustomName');
+  const fileCustomMusic = document.getElementById('fileCustomMusic');
+  const fileCustomVoice = document.getElementById('fileCustomVoice');
+  const addCustomEventBtn = document.getElementById('addCustomEvent');
+  const customEventsListEl = document.getElementById('customEventsList');
+
+  function renderCustomEventsList(){
+    const days = Object.keys(customEvents).map(Number).sort((a,b)=>a-b);
+    if(days.length === 0){
+      customEventsListEl.innerHTML = '<small class="hint">Aún no has añadido eventos a la previsión.</small>';
+      return;
+    }
+    customEventsListEl.innerHTML = days.map(d=>{
+      const ev = customEvents[d];
+      return `<div class="customEventItem"><span>Día ${d} — ${escapeHtml(ev.name)}</span><button class="delCustomEvent" data-day="${d}">✕</button></div>`;
+    }).join('');
+  }
+
+  customEventsListEl.addEventListener('click', (e)=>{
+    if(e.target.classList.contains('delCustomEvent')){
+      const d = parseInt(e.target.dataset.day, 10);
+      removeCustomEvent(d);
+    }
+  });
+
+  function removeCustomEvent(d){
+    const ev = customEvents[d];
+    if(ev){
+      if(ev.musicURL) URL.revokeObjectURL(ev.musicURL);
+      if(ev.voiceURL) URL.revokeObjectURL(ev.voiceURL);
+    }
+    delete customEvents[d];
+    if(activeCustomEvent && activeCustomEvent.day === d) endCustomEvent();
+    renderCustomEventsList();
+    renderForecastPanel(currentDayNumber);
+  }
+
+  addCustomEventBtn.addEventListener('click', ()=>{
+    const d = parseInt(inputCustomDay.value, 10);
+    const name = inputCustomName.value.trim();
+    if(!d || d < 1 || !name){
+      alert('Escribe un día válido y un nombre para el evento.');
+      return;
+    }
+    const musicFile = fileCustomMusic.files[0];
+    const voiceFile = fileCustomVoice.files[0];
+
+    if(customEvents[d]){
+      if(customEvents[d].musicURL) URL.revokeObjectURL(customEvents[d].musicURL);
+      if(customEvents[d].voiceURL) URL.revokeObjectURL(customEvents[d].voiceURL);
+    }
+
+    customEvents[d] = {
+      name,
+      musicURL: musicFile ? URL.createObjectURL(musicFile) : null,
+      voiceURL: voiceFile ? URL.createObjectURL(voiceFile) : null
+    };
+
+    inputCustomName.value = '';
+    fileCustomMusic.value = '';
+    fileCustomVoice.value = '';
+
+    renderCustomEventsList();
+    renderForecastPanel(currentDayNumber);
+
+    if(d === currentDayNumber && (!activeCustomEvent || activeCustomEvent.day !== d)){
+      startCustomEvent(d);
+    }
+  });
+
+  // Cerrar modales clicando fuera
+  modalOverlay.addEventListener('click', (e)=>{
+    if(e.target === modalOverlay) modalOverlay.classList.remove('show');
+  });
+  modalOverlay2.addEventListener('click', (e)=>{
+    if(e.target === modalOverlay2) modalOverlay2.style.display = 'none';
+  });
+  modalOverlay3.addEventListener('click', (e)=>{
+    if(e.target === modalOverlay3) modalOverlay3.classList.remove('show');
+  });
+
+  // Primera interacción del usuario para desbloquear audio (políticas de autoplay)
+  document.body.addEventListener('click', function unlockAudio(){
+    [audioDay, audioNight, audioRain, audioHeat, audioVoice, audioCustom, audioCustomVoice].forEach(a=>{
+      a.play().then(()=>a.pause()).catch(()=>{});
+    });
+    document.body.removeEventListener('click', unlockAudio);
+  }, { once:true });
+
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>
