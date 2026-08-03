@@ -18,10 +18,6 @@
     --accent:#ffb454;
     --accent-2:#7bd8ff;
     --rain-color:rgba(190,210,255,0.7);
-    /* Colores Mercado */
-    --market-bg: #12182b;
-    --market-card: #1f2844;
-    --peso-color: #ffd700;
   }
   *{box-sizing:border-box;}
   html,body{
@@ -371,20 +367,8 @@
     transform:translateY(-2px);
     background:rgba(255,255,255,0.15);
   }
-  
-  /* Botón especial mercado */
-  #btnMarket {
-    background: linear-gradient(45deg, #1f3b8f, #4d7cff);
-    border: 1px solid #7ea8ff;
-    animation: marketPulse 3s infinite;
-  }
-  @keyframes marketPulse {
-    0% { box-shadow: 0 0 0 0 rgba(77, 124, 255, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(77, 124, 255, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(77, 124, 255, 0); }
-  }
 
-  #modalOverlay, #modalOverlay3, #marketOverlay{
+  #modalOverlay, #modalOverlay3{
     position:fixed;inset:0;
     background:rgba(0,0,0,0.6);
     z-index:100;
@@ -392,7 +376,7 @@
     align-items:center;
     justify-content:center;
   }
-  #modalOverlay.show, #modalOverlay3.show, #marketOverlay.show{display:flex;}
+  #modalOverlay.show, #modalOverlay3.show{display:flex;}
   .modal{
     background:#12162b;
     border:1px solid var(--panel-border);
@@ -403,150 +387,77 @@
     overflow-y:auto;
     box-shadow:0 20px 60px rgba(0,0,0,0.5);
   }
-  
-  /* --- ESTILOS CARDMARKET --- */
-  .market-modal {
-    width: 90vw;
-    max-width: 1100px;
-    height: 85vh;
-    background: var(--market-bg);
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    overflow: hidden;
+  .modal h3{
+    margin-top:0;
+    font-size:1.2rem;
   }
-  .market-header {
-    background: #0a0f1d;
-    padding: 20px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #1f2844;
-  }
-  .market-header h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.5rem; }
-  .market-search {
-    padding: 10px 15px;
-    border-radius: 8px;
-    border: 1px solid var(--panel-border);
-    background: #171d33;
-    color: white;
-    width: 300px;
-    font-size: 1rem;
-  }
-  .market-body {
-    padding: 30px;
-    overflow-y: auto;
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: center;
-  }
-  .market-card {
-    background: var(--market-card);
-    width: 200px;
-    border-radius: 12px;
-    padding: 15px;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-    border: 1px solid rgba(255,255,255,0.1);
-    position: relative;
-    overflow: hidden;
-  }
-  .market-card:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-  }
-  .market-card-img {
-    width: 100%;
-    height: 240px;
-    background: #2a3456;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-  }
-  /* Colores de rareza */
-  .rarity-comun .market-card-img { border: 3px solid #8c8c8c; background: linear-gradient(45deg, #404040, #666666); }
-  .rarity-epica .market-card-img { border: 3px solid #d4af37; background: linear-gradient(45deg, #1a1a1a, #4a4a4a); }
-  .rarity-shiny .market-card-img { 
-    border: 3px solid transparent; 
-    background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff); 
-    background-size: 400% 400%;
-    animation: rainbow 3s ease infinite;
-  }
-  @keyframes rainbow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-  
-  .market-card h4 { margin: 0 0 10px 0; font-size: 1.1rem; text-align: center; }
-  .market-price {
-    font-size: 1.3rem;
-    color: var(--peso-color);
-    font-weight: bold;
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-  }
-  .market-trend { font-size: 0.85rem; margin-left: 5px; }
-  .trend-up { color: #4ade80; }
-  .trend-down { color: #f87171; }
-
-  /* Detalle Carta Modal */
-  #detailOverlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 105; display: none; align-items: center; justify-content: center;
-  }
-  #detailOverlay.show { display: flex; }
-  .detail-modal {
-    background: #1a2238; border-radius: 16px; padding: 30px; width: 800px; max-width: 95vw;
-    display: flex; gap: 30px; position: relative; border: 1px solid var(--panel-border);
-  }
-  .detail-img-col { flex: 0 0 300px; }
-  .detail-img-col .market-card-img { height: 420px; }
-  .detail-info-col { flex: 1; display: flex; flex-direction: column; }
-  .detail-info-col h2 { margin-top: 0; font-size: 2rem; margin-bottom: 5px; }
-  .detail-rarity { text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px;}
-  .detail-price-box {
-    background: #12182b; padding: 15px; border-radius: 12px; display: inline-block;
-    border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;
-  }
-  .detail-price-box .price-label { font-size: 0.9rem; opacity: 0.7; }
-  .detail-price-box .price-value { font-size: 2.2rem; font-weight: bold; color: var(--peso-color); margin-top: 5px; }
-  .chart-container { flex: 1; background: #12182b; border-radius: 12px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); position: relative; }
-  canvas#priceChart { width: 100%; height: 100%; display: block; }
-  .btn-close-market, .btn-close-detail {
-    background: rgba(255,255,255,0.1); border: none; color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold;
-  }
-  .btn-close-market:hover, .btn-close-detail:hover { background: rgba(255,255,255,0.2); }
-
-  .modal h3{ margin-top:0; font-size:1.2rem; }
   .modal p{font-size:0.9rem;}
-  .modal label{ display:block; font-size:0.85rem; margin:14px 0 6px; opacity:0.85; }
-  .modal input[type="number"], .modal input[type="text"], .modal input[type="file"]{
-    width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--panel-border);
-    background:rgba(255,255,255,0.06); color:var(--text); font-size:0.95rem;
+  .modal label{
+    display:block;
+    font-size:0.85rem;
+    margin:14px 0 6px;
+    opacity:0.85;
   }
-  .modal-actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .modal input[type="number"],
+  .modal input[type="text"],
+  .modal input[type="file"]{
+    width:100%;
+    padding:9px 10px;
+    border-radius:8px;
+    border:1px solid var(--panel-border);
+    background:rgba(255,255,255,0.06);
+    color:var(--text);
+    font-size:0.95rem;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
   .modal-actions button{
-    flex:1; min-width:120px; padding:10px; border-radius:10px; border:none;
-    cursor:pointer; font-weight:700; font-size:0.88rem;
+    flex:1;
+    min-width:120px;
+    padding:10px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    font-size:0.88rem;
   }
   .btn-confirm{background:var(--accent);color:#1a1200;}
   .btn-cancel{background:rgba(255,255,255,0.12);color:var(--text);}
+
   #volRow{display:flex;align-items:center;gap:8px;}
   #volRow input[type="range"]{flex:1;}
-  small.hint{ display:block; font-size:0.72rem; opacity:0.55; margin-top:4px; }
+
+  small.hint{
+    display:block;
+    font-size:0.72rem;
+    opacity:0.55;
+    margin-top:4px;
+  }
+
   .customEventItem{
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
-    padding:7px 0; font-size:0.83rem; border-bottom:1px solid rgba(255,255,255,0.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:7px 0;
+    font-size:0.83rem;
+    border-bottom:1px solid rgba(255,255,255,0.08);
   }
   .customEventItem:last-child{border-bottom:none;}
   .delCustomEvent{
-    background:rgba(255,80,80,0.25); border:1px solid rgba(255,120,120,0.5);
-    color:#ffdede; border-radius:8px; padding:4px 9px; cursor:pointer; font-weight:700;
-    font-size:0.8rem; flex-shrink:0;
+    background:rgba(255,80,80,0.25);
+    border:1px solid rgba(255,120,120,0.5);
+    color:#ffdede;
+    border-radius:8px;
+    padding:4px 9px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:0.8rem;
+    flex-shrink:0;
   }
   #customEventsList{margin-top:6px;}
 
@@ -561,8 +472,6 @@
     #controls{top:auto;bottom:110px;right:12px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:70vw;}
     .ctrlBtn{padding:9px 12px;font-size:0.8rem;}
     #progressBar{padding:12px 16px;}
-    .detail-modal { flex-direction: column; overflow-y: auto; max-height: 90vh; }
-    .detail-img-col .market-card-img { height: 250px; }
   }
 </style>
 </head>
@@ -602,11 +511,11 @@
 </div>
 
 <div id="controls">
-  <button class="ctrlBtn" id="btnMarket">🃏 CardMarket</button>
   <button class="ctrlBtn" id="btnTeleport">🌀 Ir a un día</button>
   <button class="ctrlBtn" id="btnMusic">🎵 Música</button>
   <button class="ctrlBtn" id="btnEvent">🎲 Evento</button>
   <button class="ctrlBtn" id="btnPause">⏸ Pausar</button>
+  <button class="ctrlBtn" id="btnMarket">💹 CardMarket</button>
 </div>
 
 <div id="progressBar">
@@ -616,41 +525,6 @@
   </svg>
   <div id="barTrack"><div id="barFill"></div></div>
   <div id="barPercent">0%</div>
-</div>
-
-<!-- Modal: Mercado de Cartas -->
-<div id="marketOverlay">
-  <div class="modal market-modal">
-    <div class="market-header">
-      <h2>🃏 TCG CardMarket Roleplay</h2>
-      <input type="text" id="marketSearch" class="market-search" placeholder="Buscar carta de oportunidad...">
-      <button class="btn-close-market" id="closeMarket">Cerrar ✕</button>
-    </div>
-    <div class="market-body" id="marketBody">
-      <!-- Las cartas se inyectan via JS -->
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Detalle de Carta y Gráfico -->
-<div id="detailOverlay">
-  <div class="detail-modal">
-    <button class="btn-close-market" id="closeDetail" style="position:absolute; top: 15px; right: 15px; z-index:10;">✕</button>
-    <div class="detail-img-col">
-      <div class="market-card-img" id="detailCardImg">?</div>
-    </div>
-    <div class="detail-info-col">
-      <h2 id="detailCardName">Nombre de la Carta</h2>
-      <div class="detail-rarity" id="detailCardRarity">Rareza</div>
-      <div class="detail-price-box">
-        <div class="price-label">Valor Actual (Mercado)</div>
-        <div class="price-value"><span id="detailCardPrice">0</span> 💰 PT</div>
-      </div>
-      <div class="chart-container">
-        <canvas id="priceChart"></canvas>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- Modal: Teletransporte -->
@@ -748,29 +622,33 @@
   const HOURS_IN_DAY = 24;
   const FORECAST_DAYS = 5;
 
-  const EVENT_MIN_GAP = 2;            
-  const EVENT_MAX_GAP = 5;            
+  const EVENT_MIN_GAP = 2;            // mínimo de días entre eventos de clima
+  const EVENT_MAX_GAP = 5;            // máximo de días entre eventos (media ~3)
 
   // Estado: usamos un "tiempo virtual" en ms desde el día 1, hora 0.
   let virtualMs = 0;
   let lastRealTs = performance.now();
   let paused = false;
 
-  let weatherEvent = null;      
+  // Estado de eventos climáticos
+  let weatherEvent = null;      // null | 'rain' | 'heat'
   let eventEndsAtDay = null;
   let currentDayNumber = 0;
   let lightningTimer = null;
 
-  let weatherSchedule = {};      
+  // Previsión de clima: se planifica POR ADELANTADO para poder mostrarla
+  let weatherSchedule = {};      // { diaNumero: 'rain' | 'heat' }
   let plannedUpTo = 0;
   let cursorNextEventDay = 1 + randInt(EVENT_MIN_GAP, EVENT_MAX_GAP);
 
-  let customEvents = {};         
-  let activeCustomEvent = null;  
+  // Eventos personalizados (lotería, subasta, etc.) - los define el usuario, no son aleatorios
+  let customEvents = {};         // { diaNumero: {name, musicURL, voiceURL} }
+  let activeCustomEvent = null;  // { day, name }
 
   function randInt(min, max){
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
+
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -873,7 +751,7 @@
   }
   buildRain(160);
 
-  // ---------- BRASAS ----------
+  // ---------- BRASAS (evento de calor infernal) ----------
   const emberLayer = document.getElementById('emberLayer');
   function buildEmbers(n){
     emberLayer.innerHTML = '';
@@ -893,6 +771,7 @@
   }
   buildEmbers(45);
 
+  // ---------- PLANIFICACIÓN DE LA PREVISIÓN (solo lluvia/calor son aleatorias) ----------
   function planWeatherUpTo(targetDay){
     while(plannedUpTo < targetDay){
       plannedUpTo++;
@@ -918,219 +797,6 @@
     }
     forecastRows.innerHTML = html;
   }
-
-  // ---------- DATOS Y LÓGICA DEL CARDMARKET ----------
-  
-  // Total 25 Cartas según especificación (Comunes, Épicas, Shiny)
-  const TCG_CARDS = [
-    { id: 1, name: "Descuento Nini's Bank", rarity: "comun", basePrice: 20 },
-    { id: 2, name: "Menú Gratis", rarity: "comun", basePrice: 25 },
-    { id: 3, name: "Préstamo Rápido", rarity: "comun", basePrice: 30 },
-    { id: 4, name: "Mineral Extra", rarity: "comun", basePrice: 35 },
-    { id: 5, name: "Hamburguesa VIP", rarity: "comun", basePrice: 22 },
-    { id: 6, name: "Taxista Express", rarity: "comun", basePrice: 18 },
-    { id: 7, name: "Multa Anulada", rarity: "comun", basePrice: 40 },
-    { id: 8, name: "Suerte de Principiante", rarity: "comun", basePrice: 28 },
-    { id: 9, name: "Cosecha Abundante", rarity: "comun", basePrice: 33 },
-    { id: 10, name: "Pescado Fresco", rarity: "comun", basePrice: 15 },
-    { id: 11, name: "Poción Energética", rarity: "comun", basePrice: 45 },
-    { id: 12, name: "Boleto de Lotería", rarity: "comun", basePrice: 10 },
-    { id: 13, name: "Salto de Fila", rarity: "comun", basePrice: 38 },
-    { id: 14, name: "Pizza Completa", rarity: "comun", basePrice: 26 },
-    { id: 15, name: "Aumento de Sueldo", rarity: "comun", basePrice: 50 },
-    { id: 16, name: "Licencia Comercial", rarity: "comun", basePrice: 48 },
-    { id: 17, name: "Protección contra Robos", rarity: "comun", basePrice: 42 },
-    // Cartas Épicas (Doradas/Negras)
-    { id: 18, name: "Inversión Segura", rarity: "epica", basePrice: 150 },
-    { id: 19, name: "Monopolio Temporal", rarity: "epica", basePrice: 200 },
-    { id: 20, name: "Exención de Impuestos", rarity: "epica", basePrice: 180 },
-    { id: 21, name: "Nini's Mineral Legendario", rarity: "epica", basePrice: 220 },
-    { id: 22, name: "Contrabando Exitoso", rarity: "epica", basePrice: 175 },
-    { id: 23, name: "Soborno de Alcalde", rarity: "epica", basePrice: 250 },
-    // Cartas Shiny/Arcoíris (Las más valiosas, máx 500 Pesos Tortugales)
-    { id: 24, name: "Gema del Infinito", rarity: "shiny", basePrice: 380 },
-    { id: 25, name: "Rey del Roleplay", rarity: "shiny", basePrice: 450 }
-  ];
-
-  // Generador matemático pseudoaleatorio basado en Día y ID para que fluctúe natural pero de forma idéntica si viajas en el tiempo
-  function calculateCardPrice(cardId, basePrice, dayNumber) {
-    if (dayNumber < 1) dayNumber = 1;
-    // Onda sinusoidal combinada para fluctuación suave
-    let wave1 = Math.sin(dayNumber * 0.15 + cardId * 10) * (basePrice * 0.35); // Onda principal
-    let wave2 = Math.cos(dayNumber * 0.05 - cardId * 5) * (basePrice * 0.15);  // Onda secundaria lenta
-    let noise = (Math.sin(dayNumber * 13.37 + cardId * 9.1) * 8);              // Ruido diario
-    
-    let currentPrice = basePrice + wave1 + wave2 + noise;
-    
-    // Tope máximo de 500 Pesos Tortugales y mínimo de 1 Peso
-    return Math.max(1, Math.min(500, Math.floor(currentPrice)));
-  }
-
-  // UI del CardMarket
-  const btnMarket = document.getElementById('btnMarket');
-  const marketOverlay = document.getElementById('marketOverlay');
-  const marketBody = document.getElementById('marketBody');
-  const closeMarketBtn = document.getElementById('closeMarket');
-  const marketSearch = document.getElementById('marketSearch');
-  
-  // Detalle Modal
-  const detailOverlay = document.getElementById('detailOverlay');
-  const closeDetail = document.getElementById('closeDetail');
-  const detailCardName = document.getElementById('detailCardName');
-  const detailCardRarity = document.getElementById('detailCardRarity');
-  const detailCardPrice = document.getElementById('detailCardPrice');
-  const detailCardImg = document.getElementById('detailCardImg');
-  const priceChartCanvas = document.getElementById('priceChart');
-  let currentChartContext = priceChartCanvas.getContext('2d');
-
-  function renderMarketCards(filterText = "") {
-    marketBody.innerHTML = "";
-    
-    TCG_CARDS.forEach(card => {
-      if (filterText && !card.name.toLowerCase().includes(filterText.toLowerCase())) return;
-      
-      const currentPrice = calculateCardPrice(card.id, card.basePrice, currentDayNumber);
-      const yesterdayPrice = calculateCardPrice(card.id, card.basePrice, currentDayNumber - 1);
-      
-      const trend = currentPrice >= yesterdayPrice ? 'trend-up' : 'trend-down';
-      const trendIcon = currentPrice >= yesterdayPrice ? '▲' : '▼';
-      const rarityClass = `rarity-${card.rarity}`;
-
-      const cardEl = document.createElement('div');
-      cardEl.className = 'market-card';
-      cardEl.innerHTML = `
-        <div class="market-card-img ${rarityClass}">🃏</div>
-        <h4>${card.name}</h4>
-        <div class="market-price">
-          ${currentPrice} 💰 
-          <span class="market-trend ${trend}">${trendIcon}</span>
-        </div>
-      `;
-      
-      cardEl.addEventListener('click', () => openCardDetail(card));
-      marketBody.appendChild(cardEl);
-    });
-  }
-
-  function openCardDetail(card) {
-    const currentPrice = calculateCardPrice(card.id, card.basePrice, currentDayNumber);
-    detailCardName.textContent = card.name;
-    detailCardRarity.textContent = `Rareza: ${card.rarity}`;
-    detailCardPrice.textContent = currentPrice;
-    
-    // Setup classes
-    detailCardImg.className = `market-card-img rarity-${card.rarity}`;
-    
-    drawChart(card);
-    detailOverlay.classList.add('show');
-  }
-
-  function drawChart(card) {
-    // Configurar Canvas para retina display
-    const rect = priceChartCanvas.parentElement.getBoundingClientRect();
-    priceChartCanvas.width = rect.width * 2;
-    priceChartCanvas.height = rect.height * 2;
-    currentChartContext.scale(2, 2);
-    
-    const ctx = currentChartContext;
-    const width = rect.width;
-    const height = rect.height;
-    
-    // Obtener últimos 15 días
-    const daysToShow = 15;
-    const startDay = Math.max(1, currentDayNumber - daysToShow + 1);
-    const dataPoints = [];
-    
-    let maxPrice = 0;
-    let minPrice = 500;
-    
-    for (let d = startDay; d <= currentDayNumber; d++) {
-      let p = calculateCardPrice(card.id, card.basePrice, d);
-      dataPoints.push({ day: d, price: p });
-      if (p > maxPrice) maxPrice = p;
-      if (p < minPrice) minPrice = p;
-    }
-    
-    // Limpiar
-    ctx.clearRect(0, 0, width, height);
-    
-    // Grid y etiquetas
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-    ctx.lineWidth = 1;
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.font = '12px sans-serif';
-    
-    const paddingX = 40;
-    const paddingY = 30;
-    const drawWidth = width - paddingX * 2;
-    const drawHeight = height - paddingY * 2;
-    
-    // Dibuja eje Y y marcas
-    const range = Math.max(20, maxPrice - minPrice + 20); // Margen para que no toque bordes
-    const ySteps = 4;
-    for (let i = 0; i <= ySteps; i++) {
-      const yVal = minPrice - 10 + (range / ySteps) * i;
-      const yPos = height - paddingY - (drawHeight / ySteps) * i;
-      
-      ctx.beginPath();
-      ctx.moveTo(paddingX, yPos);
-      ctx.lineTo(width - paddingX, yPos);
-      ctx.stroke();
-      
-      ctx.fillText(Math.floor(yVal) + ' PT', 5, yPos + 4);
-    }
-    
-    // Dibujar Linea Principal
-    if (dataPoints.length > 1) {
-      ctx.beginPath();
-      ctx.strokeStyle = '#4d7cff';
-      ctx.lineWidth = 3;
-      
-      dataPoints.forEach((pt, i) => {
-        const x = paddingX + (drawWidth / Math.max(1, dataPoints.length - 1)) * i;
-        const normalizedY = (pt.price - (minPrice - 10)) / range;
-        const y = height - paddingY - (drawHeight * normalizedY);
-        
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      
-      // Puntos
-      dataPoints.forEach((pt, i) => {
-        const x = paddingX + (drawWidth / Math.max(1, dataPoints.length - 1)) * i;
-        const normalizedY = (pt.price - (minPrice - 10)) / range;
-        const y = height - paddingY - (drawHeight * normalizedY);
-        
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#12182b';
-        ctx.fill();
-        ctx.stroke();
-        
-        // Etiqueta dia
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
-        ctx.fillText(`D${pt.day}`, x - 8, height - 10);
-      });
-    }
-  }
-
-  btnMarket.addEventListener('click', () => {
-    renderMarketCards(marketSearch.value);
-    marketOverlay.classList.add('show');
-  });
-
-  closeMarketBtn.addEventListener('click', () => {
-    marketOverlay.classList.remove('show');
-  });
-
-  closeDetail.addEventListener('click', () => {
-    detailOverlay.classList.remove('show');
-  });
-  
-  marketSearch.addEventListener('input', (e) => {
-    renderMarketCards(e.target.value);
-  });
 
   // ---------- LOOP PRINCIPAL ----------
   function tick(now){
@@ -1176,13 +842,12 @@
     // ---- Gestión de eventos por cambio de día ----
     if(dayNumber !== currentDayNumber){
       currentDayNumber = dayNumber;
+      try{
+        localStorage.setItem('rpb_currentDay', String(dayNumber));
+        localStorage.setItem('rpb_currentDay_ts', String(Date.now()));
+      }catch(e){}
       planWeatherUpTo(dayNumber + FORECAST_DAYS);
       renderForecastPanel(dayNumber);
-      
-      // Actualizamos mercado silenciosamente si está abierto al cambiar el día
-      if(marketOverlay.classList.contains('show')){
-         renderMarketCards(marketSearch.value);
-      }
 
       if(activeCustomEvent && activeCustomEvent.day !== dayNumber){
         endCustomEvent();
@@ -1283,8 +948,10 @@
       sunRays.classList.remove('active');
     }
 
+    // Luciérnagas solo de noche y sin lluvia
     fireflies.classList.toggle('active', !isDay && weatherEvent !== 'rain');
 
+    // Suelo: combina ciclo día/noche con el evento activo
     if(weatherEvent === 'rain'){
       ground.style.filter = isDay ? 'brightness(0.7) saturate(1.15)' : 'brightness(0.28) saturate(1.1)';
     } else if(weatherEvent === 'heat'){
@@ -1329,7 +996,7 @@
       stopLightning();
     }
 
-    currentPhaseAudio = null; 
+    currentPhaseAudio = null; // fuerza reevaluar la música
 
     if(audioVoice.src){
       audioVoice.currentTime = 0;
@@ -1377,6 +1044,7 @@
     });
   }
 
+  // ---------- EVENTOS PERSONALIZADOS (previsión manual: lotería, subasta...) ----------
   function startCustomEvent(day){
     const ev = customEvents[day];
     if(!ev) return;
@@ -1477,6 +1145,15 @@
     }
   });
 
+  const btnMarket = document.getElementById('btnMarket');
+  btnMarket.addEventListener('click', ()=>{
+    try{
+      localStorage.setItem('rpb_currentDay', String(currentDayNumber));
+      localStorage.setItem('rpb_currentDay_ts', String(Date.now()));
+    }catch(e){}
+    window.open('cardmarket.html', '_blank');
+  });
+
   const btnMusic = document.getElementById('btnMusic');
   const modalOverlay2 = document.getElementById('modalOverlay2');
   const closeMusic = document.getElementById('closeMusic');
@@ -1516,6 +1193,7 @@
     audioCustomVoice.volume = v;
   });
 
+  // ---- Modal de evento ----
   const btnEvent = document.getElementById('btnEvent');
   const modalOverlay3 = document.getElementById('modalOverlay3');
   const closeEvent = document.getElementById('closeEvent');
@@ -1544,6 +1222,7 @@
   triggerRandom.addEventListener('click', ()=> startEvent(Math.random()<0.5 ? 'rain':'heat'));
   triggerEnd.addEventListener('click', ()=> endEvent());
 
+  // ---- Añadir a la previsión (eventos personalizados) ----
   const inputCustomDay = document.getElementById('inputCustomDay');
   const inputCustomName = document.getElementById('inputCustomName');
   const fileCustomMusic = document.getElementById('fileCustomMusic');
@@ -1625,26 +1304,14 @@
   modalOverlay3.addEventListener('click', (e)=>{
     if(e.target === modalOverlay3) modalOverlay3.classList.remove('show');
   });
-  marketOverlay.addEventListener('click', (e)=>{
-    if(e.target === marketOverlay) marketOverlay.classList.remove('show');
-  });
-  detailOverlay.addEventListener('click', (e)=>{
-    if(e.target === detailOverlay) detailOverlay.classList.remove('show');
-  });
 
+  // Primera interacción del usuario para desbloquear audio (políticas de autoplay)
   document.body.addEventListener('click', function unlockAudio(){
     [audioDay, audioNight, audioRain, audioHeat, audioVoice, audioCustom, audioCustomVoice].forEach(a=>{
       a.play().then(()=>a.pause()).catch(()=>{});
     });
     document.body.removeEventListener('click', unlockAudio);
   }, { once:true });
-
-  window.addEventListener('resize', () => {
-    // Redibujar gráfico si la ventana cambia de tamaño
-    if(detailOverlay.classList.contains('show')){
-      // No hacemos redraw automático porque canvas necesita tarjeta, pero se ajusta
-    }
-  });
 
   requestAnimationFrame(tick);
 })();
