@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardMarket · Sobres de Oportunidad</title>
+<style>
+  :root{
+    --bg:#0e1220;
+    --bg2:#161c30;
+    --panel:#1b2238;
+    --panel2:#20293f;
+    --border:rgba(255,255,255,0.08);
+    --text:#f2f4fa;
+    --muted:#9aa3ba;
+    --accent:#3ea6ff;
+    --green:#3ddc84;
+    --red:#ff5d5d;
+    --common:#8a93a6;
+    --rare:#e0a83a;
+    --shiny1:#ff8ad8;
+    --shiny2:#8ad8ff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+  a{color:inherit;}
+
+  header{
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border-bottom:1px solid var(--border);
+    padding:18px 24px;
+    position:sticky;top:0;z-index:20;
+  }
+  .headTop{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    max-width:1200px;margin:0 auto;
+  }
+  .logo{
+    font-size:1.5rem;font-weight:800;letter-spacing:0.5px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo span.mkt{color:var(--accent);}
+  .dayPill{
+    margin-left:auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:8px 16px;border-radius:20px;
+    font-size:0.85rem;color:var(--muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .dayPill b{color:var(--text);}
+  .searchWrap{
+    max-width:1200px;margin:14px auto 0;
+    display:flex;gap:10px;flex-wrap:wrap;
+  }
+  #searchInput{
+    flex:1;min-width:220px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px 16px;
+    border-radius:12px;
+    font-size:1rem;
+    outline:none;
+  }
+  #searchInput:focus{border-color:var(--accent);}
+  .filterBtn{
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:10px 16px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:0.85rem;
+    font-weight:600;
+    transition:all .15s ease;
+  }
+  .filterBtn.active{background:var(--accent);color:#04121f;border-color:var(--accent);}
+
+  main{max-width:1200px;margin:0 auto;padding:22px 24px 60px;}
+
+  #summaryBar{
+    display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;
+  }
+  .sumCard{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;padding:14px 18px;flex:1;min-width:150px;
+  }
+  .sumCard .lbl{font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);}
+  .sumCard .val{font-size:1.3rem;font-weight:800;margin-top:4px;}
+
+  #grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(190px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.4);border-color:var(--accent);}
+  .cardArt{
+    height:130px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:3rem;
+    position:relative;
+    border-bottom:1px solid var(--border);
+  }
+  .rarity-common .cardArt{background:linear-gradient(160deg,#3a4053,#242938);}
+  .rarity-rare .cardArt{background:linear-gradient(160deg,#5a4620,#2c2412);}
+  .rarity-shiny .cardArt{background:linear-gradient(120deg,#3a2450,#1e3350,#502445);background-size:200% 200%;animation:shinyMove 6s ease-in-out infinite;}
+  @keyframes shinyMove{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+  .rarityTag{
+    position:absolute;top:8px;left:8px;
+    font-size:0.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    padding:3px 8px;border-radius:8px;
+  }
+  .rarity-common .rarityTag{background:rgba(138,147,166,0.25);color:var(--common);}
+  .rarity-rare .rarityTag{background:rgba(224,168,58,0.25);color:var(--rare);}
+  .rarity-shiny .rarityTag{background:linear-gradient(90deg,var(--shiny1),var(--shiny2));color:#1a0f22;}
+  .cardBody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .cardName{font-weight:700;font-size:0.95rem;line-height:1.2;}
+  .cardCat{font-size:0.7rem;color:var(--muted);}
+  .priceRow{
+    margin-top:auto;
+    display:flex;align-items:baseline;justify-content:space-between;
+  }
+  .price{font-size:1.15rem;font-weight:800;}
+  .trend{font-size:0.78rem;font-weight:700;display:flex;align-items:center;gap:3px;}
+  .trend.up{color:var(--green);}
+  .trend.down{color:var(--red);}
+  .trend.flat{color:var(--muted);}
+
+  #emptyMsg{display:none;text-align:center;padding:60px 20px;color:var(--muted);}
+
+  /* Modal */
+  #modalBg{
+    position:fixed;inset:0;background:rgba(4,6,14,0.75);
+    display:none;align-items:center;justify-content:center;
+    z-index:100;padding:20px;
+  }
+  #modalBg.show{display:flex;}
+  #modal{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:20px;
+    max-width:640px;width:100%;
+    max-height:90vh;overflow-y:auto;
+    padding:0;
+  }
+  .modalHead{
+    display:flex;gap:18px;padding:22px 24px;border-bottom:1px solid var(--border);
+    align-items:center;
+  }
+  .modalArt{
+    width:90px;height:90px;border-radius:14px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:2.6rem;
+  }
+  .modalTitle{flex:1;}
+  .modalTitle h2{margin:0 0 4px;font-size:1.3rem;}
+  .modalTitle .cardCat{font-size:0.78rem;}
+  #closeModal{
+    background:none;border:none;color:var(--muted);font-size:1.6rem;cursor:pointer;
+    line-height:1;padding:4px;
+  }
+  .modalStats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+    padding:18px 24px;border-bottom:1px solid var(--border);
+  }
+  .modalStats .st{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+  .modalStats .st .lbl{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .modalStats .st .v{font-size:1.05rem;font-weight:800;margin-top:2px;}
+  .modalEffect{
+    padding:16px 24px;border-bottom:1px solid var(--border);
+    font-size:0.88rem;color:#d6dbe8;
+  }
+  .modalEffect b{color:var(--accent);}
+  .chartWrap{padding:18px 24px 24px;}
+  .chartWrap h4{margin:0 0 10px;font-size:0.85rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+  svg.chart{width:100%;height:180px;display:block;}
+
+  footer{text-align:center;padding:30px;color:var(--muted);font-size:0.78rem;}
+  footer b{color:var(--accent);}
+
+  @media(max-width:600px){
+    #grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+    .cardArt{height:100px;font-size:2.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headTop">
+    <div class="logo">🐢<span class="mkt">Tortu</span>Market</div>
+    <div class="dayPill">📅 Día ficticio actual: <b id="dayPillVal">1</b></div>
+  </div>
+  <div class="searchWrap">
+    <input id="searchInput" type="text" placeholder="Buscar carta (ej: Afortunado, Pistolero, Cheque...)" autocomplete="off">
+    <button class="filterBtn active" data-f="all">Todas</button>
+    <button class="filterBtn" data-f="common">Comunes</button>
+    <button class="filterBtn" data-f="rare">Raras</button>
+    <button class="filterBtn" data-f="shiny">Shiny</button>
+  </div>
+</header>
+
+<main>
+  <div id="summaryBar">
+    <div class="sumCard"><div class="lbl">Cartas listadas</div><div class="val" id="sumTotal">-</div></div>
+    <div class="sumCard"><div class="lbl">Precio medio</div><div class="val" id="sumAvg">-</div></div>
+    <div class="sumCard"><div class="lbl">Más cara</div><div class="val" id="sumMax">-</div></div>
+    <div class="sumCard"><div class="lbl">Tendencia global</div><div class="val" id="sumTrend">-</div></div>
+  </div>
+
+  <div id="grid"></div>
+  <div id="emptyMsg">No se han encontrado cartas con ese nombre 🔍</div>
+</main>
+
+<footer>Precios simulados ligados al <b>contador de días</b> del roleplay · Moneda: Pesos Tortugales ($T)</footer>
+
+<div id="modalBg">
+  <div id="modal">
+    <div class="modalHead">
+      <div class="modalArt" id="modalArt"></div>
+      <div class="modalTitle">
+        <h2 id="modalName"></h2>
+        <div class="cardCat" id="modalCat"></div>
+      </div>
+      <button id="closeModal">✕</button>
+    </div>
+    <div class="modalStats">
+      <div class="st"><div class="lbl">Precio actual</div><div class="v" id="modalPrice"></div></div>
+      <div class="st"><div class="lbl">Hace 7 días</div><div class="v" id="modalPrice7"></div></div>
+      <div class="st"><div class="lbl">Tendencia</div><div class="v" id="modalTrend"></div></div>
+    </div>
+    <div class="modalEffect"><b>Efecto:</b> <span id="modalEffect"></span></div>
+    <div class="chartWrap">
+      <h4>Evolución de precio (últimos 15 días de roleplay)</h4>
+      <svg class="chart" id="chartSvg" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 1. DEFINICIÓN DE CARTAS ----------
+  // rango de precio en $T por rareza (tope global 500 $T)
+  const RANGE = {
+    common: [0.20, 6],
+    rare:   [6, 60],
+    shiny:  [60, 500]
+  };
+
+  const CARDS = [
+    {id:'camarero', name:'Camarero', rarity:'common', icon:'🧑‍🍳', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Ve a un restaurante disponible y trabaja 1 día entero de gratis.'},
+    {id:'nada', name:'Nada', rarity:'common', icon:'🚫', cat:'Sobres de Oportunidad · Vacía', effect:'No ocurre nada.'},
+    {id:'ciudadano', name:'Ciudadano', rarity:'common', icon:'🧍', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Eres un simple ciudadano.'},
+    {id:'restaurant', name:"Ir a comer a Nini's Restaurant", rarity:'common', icon:'🍽️', cat:'Sobres de Oportunidad · Obligación', effect:'Te obliga a ir a comer al restaurante una comida de más de 5 $T.'},
+    {id:'cartero', name:'Cartero', rarity:'common', icon:'📮', cat:'Sobres de Oportunidad · Trabajos', effect:'Reparte la correspondencia a las personas.'},
+    {id:'cheque5', name:'Cheque +5', rarity:'common', icon:'💵', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +5 $T.'},
+    {id:'cheque15', name:'Cheque +15', rarity:'common', icon:'💵', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +15 $T.'},
+    {id:'cheque30', name:'Cheque +30', rarity:'common', icon:'💰', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +30 $T.'},
+    {id:'cheque50', name:'Cheque +50', rarity:'common', icon:'💰', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +50 $T.'},
+    {id:'contabilidad', name:'Contabilidad', rarity:'common', icon:'🧮', cat:'Sobres de Oportunidad · Trabajos', effect:'En cualquier negocio, puedes llevar las cuentas del negocio.'},
+    {id:'doctor', name:'Doctor', rarity:'common', icon:'🩺', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay alguna emergencia, debes atenderla al momento; ganas +5 $T /paciente.'},
+    {id:'espia', name:'Espía', rarity:'common', icon:'🕵️‍♂️', cat:'Sobres de Oportunidad · Trabajos', effect:'Espía a otro negocio para recaudar información privada a cambio de una recompensa.'},
+    {id:'detective', name:'Detective', rarity:'common', icon:'🕵️', cat:'Sobres de Oportunidad · Trabajos', effect:'Resuelve casos a cambio de recompensas elevadas.'},
+    {id:'repartidor', name:'Repartidor', rarity:'common', icon:'🚚', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay una compra, reparte la compra.'},
+    {id:'policia', name:'Policía', rarity:'common', icon:'🚓', cat:'Sobres de Oportunidad · Trabajos', effect:'Interviene en crímenes y en la investigación.'},
+    {id:'abogado', name:'Abogado', rarity:'common', icon:'⚖️', cat:'Sobres de Oportunidad · Trabajos', effect:'En caso de ir a un tribunal, tienes más posibilidades de salir sin cargos.'},
+    {id:'acciones5', name:'Acciones +5', rarity:'common', icon:'📈', cat:'Sobres de Oportunidad · Inversión', effect:'+5 acciones de cualquier negocio.'},
+    {id:'acciones10', name:'Acciones +10', rarity:'common', icon:'📈', cat:'Sobres de Oportunidad · Inversión', effect:'+10 acciones de cualquier negocio.'},
+    {id:'pistolero', name:'Pistolero', rarity:'rare', icon:'🔫', cat:'Sobres de Oportunidad · Objetos', effect:'Ten a tu disposición un arma en cualquier momento de forma legal.'},
+    {id:'descuentos', name:'Descuentos 25%', rarity:'rare', icon:'🏷️', cat:'Sobres de Oportunidad · Beneficios', effect:'Tienes un porcentaje de descuento en cualquier producto.'},
+    {id:'noble', name:'Noble', rarity:'shiny', icon:'🏰', cat:'Sobres de Oportunidad · Estatus', effect:'Te convierte en una persona de alto rango, teniendo el poder de algunas decisiones.'},
+    {id:'celebridad', name:'Celebridad', rarity:'shiny', icon:'🌟', cat:'Sobres de Oportunidad · Estatus', effect:'Te conviertes en una persona famosa, con accesos anticipados y exclusivos.'},
+    {id:'afortunado', name:'Afortunado', rarity:'shiny', icon:'🍀', cat:'Sobres de Oportunidad · Fortuna', effect:'Recibes +100 $T.'},
+    {id:'pesotortugal', name:'Peso Tortugal', rarity:'shiny', icon:'🐢', cat:'Sobres de Oportunidad · Coleccionista', effect:'Una pieza de coleccionista de alto valor que no tiene un precio fijo.'},
+    {id:'fueraderiesgo', name:'Fuera de riesgo', rarity:'shiny', icon:'🛡️', cat:'Sobres de Oportunidad · Protección', effect:'Tu negocio está fuera de riesgo de quiebras y actos legales.'}
+  ];
+
+  // ---------- 2. DÍA ACTUAL (sincronizado con el contador) ----------
+  function getCurrentDay(){
+    let d = parseInt(localStorage.getItem('rpb_currentDay'), 10);
+    if(isNaN(d) || d < 1) d = 1;
+    return d;
+  }
+  let currentDay = getCurrentDay();
+
+  window.addEventListener('storage', (e)=>{
+    if(e.key === 'rpb_currentDay'){
+      currentDay = getCurrentDay();
+      document.getElementById('dayPillVal').textContent = currentDay;
+      refreshAll();
+    }
+  });
+  setInterval(()=>{
+    const d = getCurrentDay();
+    if(d !== currentDay){
+      currentDay = d;
+      document.getElementById('dayPillVal').textContent = currentDay;
+      refreshAll();
+    }
+  }, 4000);
+
+  // ---------- 3. GENERADOR DE PRECIOS DETERMINISTA (seeded random walk) ----------
+  function hashStr(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const priceCache = {}; // cardId -> {day: price}
+
+  function priceSeriesUpTo(card, day){
+    if(priceCache[card.id] && priceCache[card.id].maxDay >= day){
+      return priceCache[card.id];
+    }
+    const [min, max] = RANGE[card.rarity];
+    const rng = mulberry32(hashStr(card.id));
+    // precio inicial: punto medio del rango con variación por semilla
+    let price = min + (max - min) * (0.3 + rng() * 0.4);
+    const series = {1: round2(price)};
+    const stepPct = 0.06; // variación máxima diaria ~6%
+    for(let d = 2; d <= day; d++){
+      const r = rng();
+      const dir = (rng() - 0.5) * 2; // -1..1
+      // pequeña tendencia por bloques de 5 días para que no sea ruido puro
+      const trendBias = Math.sin((d + hashStr(card.id) % 30) / 6) * 0.35;
+      const change = (dir * 0.7 + trendBias) * stepPct * price;
+      price = price + change;
+      if(price < min * 0.6) price = min * 0.6 + rng() * (min * 0.2);
+      if(price > Math.min(max, 500)) price = Math.min(max, 500) - rng() * (max*0.1);
+      if(price < 0.05) price = 0.05;
+      series[d] = round2(price);
+    }
+    priceCache[card.id] = series;
+    priceCache[card.id].maxDay = day;
+    return priceCache[card.id];
+  }
+  function round2(n){ return Math.round(n*100)/100; }
+
+  function getPrice(card, day){
+    const s = priceSeriesUpTo(card, day);
+    return s[day] !== undefined ? s[day] : s[s.maxDay];
+  }
+
+  function fmt(n){
+    return n.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $T';
+  }
+
+  // ---------- 4. RENDER GRID ----------
+  const grid = document.getElementById('grid');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const searchInput = document.getElementById('searchInput');
+  let activeFilter = 'all';
+
+  function trendInfo(card){
+    const today = getPrice(card, currentDay);
+    const prevDay = Math.max(1, currentDay - 1);
+    const prev = getPrice(card, prevDay);
+    const diff = today - prev;
+    const pct = prev !== 0 ? (diff/prev)*100 : 0;
+    let cls = 'flat', arrow = '→';
+    if(pct > 0.5){ cls='up'; arrow='▲'; }
+    else if(pct < -0.5){ cls='down'; arrow='▼'; }
+    return {today, diff, pct, cls, arrow};
+  }
+
+  function buildCard(card){
+    const t = trendInfo(card);
+    const el = document.createElement('div');
+    el.className = 'card rarity-' + card.rarity;
+    el.innerHTML = `
+      <div class="cardArt">
+        <span class="rarityTag">${card.rarity==='common'?'Común':card.rarity==='rare'?'Rara':'Shiny'}</span>
+        ${card.icon}
+      </div>
+      <div class="cardBody">
+        <div class="cardName">${card.name}</div>
+        <div class="cardCat">${card.cat}</div>
+        <div class="priceRow">
+          <div class="price">${fmt(t.today)}</div>
+          <div class="trend ${t.cls}">${t.arrow} ${Math.abs(t.pct).toFixed(1)}%</div>
+        </div>
+      </div>
+    `;
+    el.addEventListener('click', ()=> openModal(card));
+    return el;
+  }
+
+  function refreshAll(){
+    document.getElementById('dayPillVal').textContent = currentDay;
+    const q = searchInput.value.trim().toLowerCase();
+    let list = CARDS.filter(c => {
+      const matchQ = !q || c.name.toLowerCase().includes(q);
+      const matchF = activeFilter === 'all' || c.rarity === activeFilter;
+      return matchQ && matchF;
+    });
+
+    grid.innerHTML = '';
+    if(list.length === 0){
+      emptyMsg.style.display = 'block';
+    } else {
+      emptyMsg.style.display = 'none';
+      list.forEach(c => grid.appendChild(buildCard(c)));
+    }
+
+    // summary (sobre todas las cartas, no solo filtradas)
+    const prices = CARDS.map(c => getPrice(c, currentDay));
+    const avg = prices.reduce((a,b)=>a+b,0)/prices.length;
+    const maxCard = CARDS.reduce((best,c)=> getPrice(c,currentDay) > getPrice(best,currentDay) ? c : best, CARDS[0]);
+    const ups = CARDS.filter(c => trendInfo(c).cls === 'up').length;
+    const downs = CARDS.filter(c => trendInfo(c).cls === 'down').length;
+
+    document.getElementById('sumTotal').textContent = CARDS.length;
+    document.getElementById('sumAvg').textContent = fmt(avg);
+    document.getElementById('sumMax').textContent = maxCard.name + ' · ' + fmt(getPrice(maxCard, currentDay));
+    document.getElementById('sumTrend').innerHTML = ups >= downs
+      ? `<span style="color:var(--green)">▲ Alcista</span>`
+      : `<span style="color:var(--red)">▼ Bajista</span>`;
+  }
+
+  searchInput.addEventListener('input', refreshAll);
+  document.querySelectorAll('.filterBtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.filterBtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.f;
+      refreshAll();
+    });
+  });
+
+  // ---------- 5. MODAL DETALLE + GRÁFICO ----------
+  const modalBg = document.getElementById('modalBg');
+  document.getElementById('closeModal').addEventListener('click', ()=> modalBg.classList.remove('show'));
+  modalBg.addEventListener('click', (e)=>{ if(e.target === modalBg) modalBg.classList.remove('show'); });
+
+  function openModal(card){
+    const t = trendInfo(card);
+    document.getElementById('modalArt').textContent = card.icon;
+    document.getElementById('modalArt').style.background =
+      card.rarity==='common' ? 'linear-gradient(160deg,#3a4053,#242938)' :
+      card.rarity==='rare' ? 'linear-gradient(160deg,#5a4620,#2c2412)' :
+      'linear-gradient(120deg,#3a2450,#1e3350,#502445)';
+    document.getElementById('modalName').textContent = card.name;
+    document.getElementById('modalCat').textContent = card.cat;
+    document.getElementById('modalEffect').textContent = card.effect;
+    document.getElementById('modalPrice').textContent = fmt(t.today);
+    const day7 = Math.max(1, currentDay - 7);
+    document.getElementById('modalPrice7').textContent = fmt(getPrice(card, day7));
+    document.getElementById('modalTrend').innerHTML = `<span style="color:${t.cls==='up'?'var(--green)':t.cls==='down'?'var(--red)':'var(--muted)'}">${t.arrow} ${Math.abs(t.pct).toFixed(1)}%</span>`;
+
+    drawChart(card);
+    modalBg.classList.add('show');
+  }
+
+  function drawChart(card){
+    const svg = document.getElementById('chartSvg');
+    const W = 600, H = 180, PAD = 10;
+    const startDay = Math.max(1, currentDay - 14);
+    const days = [];
+    for(let d = startDay; d <= currentDay; d++) days.push(d);
+    const vals = days.map(d => getPrice(card, d));
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const range = (max - min) || 1;
+
+    const pts = vals.map((v,i)=>{
+      const x = PAD + (i/(vals.length-1 || 1)) * (W - PAD*2);
+      const y = H - PAD - ((v - min)/range) * (H - PAD*2);
+      return [x,y];
+    });
+
+    const trendUp = vals[vals.length-1] >= vals[0];
+    const lineColor = trendUp ? '#3ddc84' : '#ff5d5d';
+
+    const linePath = pts.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${H-PAD} L${pts[0][0].toFixed(1)},${H-PAD} Z`;
+
+    let gridLines = '';
+    for(let i=0;i<=3;i++){
+      const y = PAD + (i/3)*(H-PAD*2);
+      gridLines += `<line x1="${PAD}" y1="${y.toFixed(1)}" x2="${W-PAD}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    }
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <path d="${areaPath}" fill="url(#areaGrad)" stroke="none"/>
+      <path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="${lineColor}"/>`).join('')}
+    `;
+  }
+
+  // ---------- INIT ----------
+  refreshAll();
+})();
+</script>
+</body>
+</html>
