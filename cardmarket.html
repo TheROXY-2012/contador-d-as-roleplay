@@ -1,4 +1,16 @@
-<!DOCTYPE html>
+import json
+
+IMGS = json.load(open('/home/claude/imgs_b64.json'))
+
+def datauri(name):
+    return f"data:image/jpeg;base64,{IMGS[name]}"
+
+IMG_JS_LINES = []
+for name, b64 in IMGS.items():
+    IMG_JS_LINES.append(f'    {name}: "data:image/jpeg;base64,{b64}"')
+IMG_JS = "{\n" + ",\n".join(IMG_JS_LINES) + "\n  }"
+
+HTML = r"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -20,6 +32,8 @@
     --rare:#e0a83a;
     --shiny1:#ff8ad8;
     --shiny2:#8ad8ff;
+    --sobre1:#ffd76b;
+    --sobre2:#3ea6ff;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
@@ -89,6 +103,33 @@
   .sumCard .lbl{font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);}
   .sumCard .val{font-size:1.3rem;font-weight:800;margin-top:4px;}
 
+  /* ---- Sobre destacado ---- */
+  #sobreSection{margin-bottom:26px;}
+  #sobreSection h3{
+    font-size:0.78rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);
+    margin:0 0 10px;
+  }
+  .sobreCard{
+    display:flex;gap:20px;align-items:center;
+    background:linear-gradient(120deg, rgba(62,166,255,0.10), rgba(255,215,107,0.08));
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:16px 20px;
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .sobreCard:hover{transform:translateY(-3px);border-color:var(--accent);}
+  .sobreCard img{
+    width:82px;height:auto;border-radius:10px;flex-shrink:0;
+    box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  }
+  .sobreInfo{flex:1;min-width:0;}
+  .sobreInfo .sobreName{font-weight:800;font-size:1.05rem;}
+  .sobreInfo .sobreDesc{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+  .sobrePriceBlock{text-align:right;flex-shrink:0;}
+  .sobrePriceBlock .price{font-size:1.35rem;font-weight:800;}
+  .sobrePriceBlock .trend{font-size:0.8rem;font-weight:700;display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:2px;}
+
   #grid{
     display:grid;
     grid-template-columns:repeat(auto-fill, minmax(190px,1fr));
@@ -105,23 +146,27 @@
   }
   .card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.4);border-color:var(--accent);}
   .cardArt{
-    height:130px;
+    height:170px;
     display:flex;align-items:center;justify-content:center;
-    font-size:3rem;
     position:relative;
     border-bottom:1px solid var(--border);
+    overflow:hidden;
+  }
+  .cardArt img{
+    width:100%;height:100%;object-fit:cover;object-position:top center;
+    display:block;
   }
   .rarity-common .cardArt{background:linear-gradient(160deg,#3a4053,#242938);}
   .rarity-rare .cardArt{background:linear-gradient(160deg,#5a4620,#2c2412);}
   .rarity-shiny .cardArt{background:linear-gradient(120deg,#3a2450,#1e3350,#502445);background-size:200% 200%;animation:shinyMove 6s ease-in-out infinite;}
   @keyframes shinyMove{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
   .rarityTag{
-    position:absolute;top:8px;left:8px;
+    position:absolute;top:8px;left:8px;z-index:2;
     font-size:0.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;
     padding:3px 8px;border-radius:8px;
   }
-  .rarity-common .rarityTag{background:rgba(138,147,166,0.25);color:var(--common);}
-  .rarity-rare .rarityTag{background:rgba(224,168,58,0.25);color:var(--rare);}
+  .rarity-common .rarityTag{background:rgba(138,147,166,0.55);color:#fff;}
+  .rarity-rare .rarityTag{background:rgba(224,168,58,0.7);color:#1a1200;}
   .rarity-shiny .rarityTag{background:linear-gradient(90deg,var(--shiny1),var(--shiny2));color:#1a0f22;}
   .cardBody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;}
   .cardName{font-weight:700;font-size:0.95rem;line-height:1.2;}
@@ -158,9 +203,11 @@
     align-items:center;
   }
   .modalArt{
-    width:90px;height:90px;border-radius:14px;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;font-size:2.6rem;
+    width:96px;height:128px;border-radius:14px;flex-shrink:0;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
   }
+  .modalArt img{width:100%;height:100%;object-fit:cover;display:block;}
   .modalTitle{flex:1;}
   .modalTitle h2{margin:0 0 4px;font-size:1.3rem;}
   .modalTitle .cardCat{font-size:0.78rem;}
@@ -189,7 +236,9 @@
 
   @media(max-width:600px){
     #grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
-    .cardArt{height:100px;font-size:2.3rem;}
+    .cardArt{height:130px;}
+    .sobreCard{flex-wrap:wrap;}
+    .sobrePriceBlock{text-align:left;margin-left:auto;}
   }
 </style>
 </head>
@@ -217,6 +266,21 @@
     <div class="sumCard"><div class="lbl">Tendencia global</div><div class="val" id="sumTrend">-</div></div>
   </div>
 
+  <div id="sobreSection">
+    <h3>Sobre de Oportunidad</h3>
+    <div class="sobreCard" id="sobreCard">
+      <img src="" alt="Sobre de Oportunidad" id="sobreImg">
+      <div class="sobreInfo">
+        <div class="sobreName">Sobre de Oportunidad · 5 cartas aleatorias</div>
+        <div class="sobreDesc">El precio sube o baja ligeramente según cómo se muevan las cartas raras y shiny del mercado.</div>
+      </div>
+      <div class="sobrePriceBlock">
+        <div class="price" id="sobrePrice">-</div>
+        <div class="trend" id="sobreTrend">-</div>
+      </div>
+    </div>
+  </div>
+
   <div id="grid"></div>
   <div id="emptyMsg">No se han encontrado cartas con ese nombre 🔍</div>
 </main>
@@ -226,7 +290,7 @@
 <div id="modalBg">
   <div id="modal">
     <div class="modalHead">
-      <div class="modalArt" id="modalArt"></div>
+      <div class="modalArt" id="modalArt"><img id="modalArtImg" src="" alt=""></div>
       <div class="modalTitle">
         <h2 id="modalName"></h2>
         <div class="cardCat" id="modalCat"></div>
@@ -250,6 +314,9 @@
 (function(){
   "use strict";
 
+  // ---------- 0. IMÁGENES ORIGINALES (extraídas del PDF de cartas + sobre) ----------
+  const IMG = __IMG_JS__;
+
   // ---------- 1. DEFINICIÓN DE CARTAS ----------
   // rango de precio en $T por rareza (tope global 500 $T)
   const RANGE = {
@@ -259,32 +326,33 @@
   };
 
   const CARDS = [
-    {id:'camarero', name:'Camarero', rarity:'common', icon:'🧑‍🍳', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Ve a un restaurante disponible y trabaja 1 día entero de gratis.'},
-    {id:'nada', name:'Nada', rarity:'common', icon:'🚫', cat:'Sobres de Oportunidad · Vacía', effect:'No ocurre nada.'},
-    {id:'ciudadano', name:'Ciudadano', rarity:'common', icon:'🧍', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Eres un simple ciudadano.'},
-    {id:'restaurant', name:"Ir a comer a Nini's Restaurant", rarity:'common', icon:'🍽️', cat:'Sobres de Oportunidad · Obligación', effect:'Te obliga a ir a comer al restaurante una comida de más de 5 $T.'},
-    {id:'cartero', name:'Cartero', rarity:'common', icon:'📮', cat:'Sobres de Oportunidad · Trabajos', effect:'Reparte la correspondencia a las personas.'},
-    {id:'cheque5', name:'Cheque +5', rarity:'common', icon:'💵', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +5 $T.'},
-    {id:'cheque15', name:'Cheque +15', rarity:'common', icon:'💵', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +15 $T.'},
-    {id:'cheque30', name:'Cheque +30', rarity:'common', icon:'💰', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +30 $T.'},
-    {id:'cheque50', name:'Cheque +50', rarity:'common', icon:'💰', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +50 $T.'},
-    {id:'contabilidad', name:'Contabilidad', rarity:'common', icon:'🧮', cat:'Sobres de Oportunidad · Trabajos', effect:'En cualquier negocio, puedes llevar las cuentas del negocio.'},
-    {id:'doctor', name:'Doctor', rarity:'common', icon:'🩺', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay alguna emergencia, debes atenderla al momento; ganas +5 $T /paciente.'},
-    {id:'espia', name:'Espía', rarity:'common', icon:'🕵️‍♂️', cat:'Sobres de Oportunidad · Trabajos', effect:'Espía a otro negocio para recaudar información privada a cambio de una recompensa.'},
-    {id:'detective', name:'Detective', rarity:'common', icon:'🕵️', cat:'Sobres de Oportunidad · Trabajos', effect:'Resuelve casos a cambio de recompensas elevadas.'},
-    {id:'repartidor', name:'Repartidor', rarity:'common', icon:'🚚', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay una compra, reparte la compra.'},
-    {id:'policia', name:'Policía', rarity:'common', icon:'🚓', cat:'Sobres de Oportunidad · Trabajos', effect:'Interviene en crímenes y en la investigación.'},
-    {id:'abogado', name:'Abogado', rarity:'common', icon:'⚖️', cat:'Sobres de Oportunidad · Trabajos', effect:'En caso de ir a un tribunal, tienes más posibilidades de salir sin cargos.'},
-    {id:'acciones5', name:'Acciones +5', rarity:'common', icon:'📈', cat:'Sobres de Oportunidad · Inversión', effect:'+5 acciones de cualquier negocio.'},
-    {id:'acciones10', name:'Acciones +10', rarity:'common', icon:'📈', cat:'Sobres de Oportunidad · Inversión', effect:'+10 acciones de cualquier negocio.'},
-    {id:'pistolero', name:'Pistolero', rarity:'rare', icon:'🔫', cat:'Sobres de Oportunidad · Objetos', effect:'Ten a tu disposición un arma en cualquier momento de forma legal.'},
-    {id:'descuentos', name:'Descuentos 25%', rarity:'rare', icon:'🏷️', cat:'Sobres de Oportunidad · Beneficios', effect:'Tienes un porcentaje de descuento en cualquier producto.'},
-    {id:'noble', name:'Noble', rarity:'shiny', icon:'🏰', cat:'Sobres de Oportunidad · Estatus', effect:'Te convierte en una persona de alto rango, teniendo el poder de algunas decisiones.'},
-    {id:'celebridad', name:'Celebridad', rarity:'shiny', icon:'🌟', cat:'Sobres de Oportunidad · Estatus', effect:'Te conviertes en una persona famosa, con accesos anticipados y exclusivos.'},
-    {id:'afortunado', name:'Afortunado', rarity:'shiny', icon:'🍀', cat:'Sobres de Oportunidad · Fortuna', effect:'Recibes +100 $T.'},
-    {id:'pesotortugal', name:'Peso Tortugal', rarity:'shiny', icon:'🐢', cat:'Sobres de Oportunidad · Coleccionista', effect:'Una pieza de coleccionista de alto valor que no tiene un precio fijo.'},
-    {id:'fueraderiesgo', name:'Fuera de riesgo', rarity:'shiny', icon:'🛡️', cat:'Sobres de Oportunidad · Protección', effect:'Tu negocio está fuera de riesgo de quiebras y actos legales.'}
+    {id:'camarero', name:'Camarero', rarity:'common', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Ve a un restaurante disponible y trabaja 1 día entero de gratis.'},
+    {id:'nada', name:'Nada', rarity:'common', cat:'Sobres de Oportunidad · Vacía', effect:'No ocurre nada.'},
+    {id:'ciudadano', name:'Ciudadano', rarity:'common', cat:'Sobres de Oportunidad · Ciudadanos', effect:'Eres un simple ciudadano.'},
+    {id:'restaurant', name:"Ir a comer a Nini's Restaurant", rarity:'common', cat:'Sobres de Oportunidad · Obligación', effect:'Te obliga a ir a comer al restaurante una comida de más de 5 $T.'},
+    {id:'cartero', name:'Cartero', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Reparte la correspondencia a las personas.'},
+    {id:'cheque5', name:'Cheque +5', rarity:'common', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +5 $T.'},
+    {id:'cheque15', name:'Cheque +15', rarity:'common', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +15 $T.'},
+    {id:'cheque30', name:'Cheque +30', rarity:'common', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +30 $T.'},
+    {id:'cheque50', name:'Cheque +50', rarity:'common', cat:'Sobres de Oportunidad · Cheques', effect:'Recibes un cheque de +50 $T.'},
+    {id:'contabilidad', name:'Contabilidad', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'En cualquier negocio, puedes llevar las cuentas del negocio.'},
+    {id:'doctor', name:'Doctor', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay alguna emergencia, debes atenderla al momento; ganas +5 $T /paciente.'},
+    {id:'espia', name:'Espía', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Espía a otro negocio para recaudar información privada a cambio de una recompensa.'},
+    {id:'detective', name:'Detective', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Resuelve casos a cambio de recompensas elevadas.'},
+    {id:'repartidor', name:'Repartidor', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Si hay una compra, reparte la compra.'},
+    {id:'policia', name:'Policía', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'Interviene en crímenes y en la investigación.'},
+    {id:'abogado', name:'Abogado', rarity:'common', cat:'Sobres de Oportunidad · Trabajos', effect:'En caso de ir a un tribunal, tienes más posibilidades de salir sin cargos.'},
+    {id:'acciones5', name:'Acciones +5', rarity:'common', cat:'Sobres de Oportunidad · Inversión', effect:'+5 acciones de cualquier negocio.'},
+    {id:'acciones10', name:'Acciones +10', rarity:'common', cat:'Sobres de Oportunidad · Inversión', effect:'+10 acciones de cualquier negocio.'},
+    {id:'pistolero', name:'Pistolero', rarity:'rare', cat:'Sobres de Oportunidad · Objetos', effect:'Ten a tu disposición un arma en cualquier momento de forma legal.'},
+    {id:'descuentos', name:'Descuentos 25%', rarity:'rare', cat:'Sobres de Oportunidad · Beneficios', effect:'Tienes un porcentaje de descuento en cualquier producto.'},
+    {id:'noble', name:'Noble', rarity:'shiny', cat:'Sobres de Oportunidad · Estatus', effect:'Te convierte en una persona de alto rango, teniendo el poder de algunas decisiones.'},
+    {id:'celebridad', name:'Celebridad', rarity:'shiny', cat:'Sobres de Oportunidad · Estatus', effect:'Te conviertes en una persona famosa, con accesos anticipados y exclusivos.'},
+    {id:'afortunado', name:'Afortunado', rarity:'shiny', cat:'Sobres de Oportunidad · Fortuna', effect:'Recibes +100 $T.'},
+    {id:'pesotortugal', name:'Peso Tortugal', rarity:'shiny', cat:'Sobres de Oportunidad · Coleccionista', effect:'Una pieza de coleccionista de alto valor que no tiene un precio fijo.'},
+    {id:'fueraderiesgo', name:'Fuera de riesgo', rarity:'shiny', cat:'Sobres de Oportunidad · Protección', effect:'Tu negocio está fuera de riesgo de quiebras y actos legales.'}
   ];
+  CARDS.forEach(c => c.img = IMG[c.id]);
 
   // ---------- 2. DÍA ACTUAL (sincronizado con el contador) ----------
   function getCurrentDay(){
@@ -367,6 +435,121 @@
     return n.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $T';
   }
 
+  // ---------- 3b. PRECIO DEL SOBRE (ligado a cómo se mueven las cartas buenas: raras + shiny) ----------
+  const SOBRE_BASE = 20;
+  const SOBRE_MIN = 14;
+  const SOBRE_MAX = 28;
+  const GOOD_CARDS = CARDS.filter(c => c.rarity === 'rare' || c.rarity === 'shiny');
+  const sobreCache = {}; // day -> price
+  const sobreRng = mulberry32(hashStr('sobre-de-oportunidad'));
+
+  function goodCardsAvgPct(day){
+    const prevDay = Math.max(1, day - 1);
+    let total = 0;
+    GOOD_CARDS.forEach(c=>{
+      const today = getPrice(c, day);
+      const prev = getPrice(c, prevDay);
+      const pct = prev !== 0 ? ((today - prev) / prev) * 100 : 0;
+      total += pct;
+    });
+    return total / GOOD_CARDS.length;
+  }
+
+  function getSobrePrice(day){
+    if(sobreCache[day] !== undefined) return sobreCache[day];
+    if(day <= 1){
+      sobreCache[1] = SOBRE_BASE;
+      return SOBRE_BASE;
+    }
+    const prevPrice = getSobrePrice(day - 1);
+    const avgPct = goodCardsAvgPct(day); // cuánto subieron/bajaron de media las cartas buenas
+    // el sobre sigue esa tendencia pero muy suavizado, y con un poco de ruido propio para que no sea plano
+    const noise = (sobreRng() - 0.5) * 0.01; // +/-0.5% de ruido diario
+    let factor = (avgPct / 100) * 0.35 + noise; // suavizado fuerte: nunca bruscamente
+    factor = Math.max(-0.035, Math.min(0.035, factor)); // tope +/-3.5% diario
+    let price = prevPrice * (1 + factor);
+    // tira suave hacia el precio base para que no se aleje demasiado con el tiempo
+    price = price + (SOBRE_BASE - price) * 0.03;
+    price = Math.max(SOBRE_MIN, Math.min(SOBRE_MAX, price));
+    price = round2(price);
+    sobreCache[day] = price;
+    return price;
+  }
+
+  function sobreTrendInfo(day){
+    const today = getSobrePrice(day);
+    const prevDay = Math.max(1, day - 1);
+    const prev = getSobrePrice(prevDay);
+    const diff = today - prev;
+    const pct = prev !== 0 ? (diff/prev)*100 : 0;
+    let cls = 'flat', arrow = '→';
+    if(pct > 0.3){ cls='up'; arrow='▲'; }
+    else if(pct < -0.3){ cls='down'; arrow='▼'; }
+    return {today, diff, pct, cls, arrow};
+  }
+
+  function refreshSobre(){
+    const t = sobreTrendInfo(currentDay);
+    document.getElementById('sobreImg').src = IMG.sobre;
+    document.getElementById('sobrePrice').textContent = fmt(t.today);
+    const trendEl = document.getElementById('sobreTrend');
+    trendEl.className = 'trend ' + t.cls;
+    trendEl.textContent = t.arrow + ' ' + Math.abs(t.pct).toFixed(1) + '%';
+  }
+
+  function openSobreModal(){
+    const t = sobreTrendInfo(currentDay);
+    document.getElementById('modalArtImg').src = IMG.sobre;
+    document.getElementById('modalName').textContent = 'Sobre de Oportunidad';
+    document.getElementById('modalCat').textContent = 'Contiene 5 cartas aleatorias · Común, Rara, Shiny';
+    document.getElementById('modalEffect').textContent = 'Cada sobre incluye 5 cartas al azar. Su precio ronda los ' + SOBRE_BASE + ' $T y se mueve suavemente según cómo evolucionen las cartas raras y shiny del mercado, sin saltos bruscos.';
+    document.getElementById('modalPrice').textContent = fmt(t.today);
+    const day7 = Math.max(1, currentDay - 7);
+    document.getElementById('modalPrice7').textContent = fmt(getSobrePrice(day7));
+    document.getElementById('modalTrend').innerHTML = '<span style="color:'+(t.cls==='up'?'var(--green)':t.cls==='down'?'var(--red)':'var(--muted)')+'">'+t.arrow+' '+Math.abs(t.pct).toFixed(1)+'%</span>';
+    drawSobreChart();
+    document.getElementById('modalBg').classList.add('show');
+  }
+
+  function drawSobreChart(){
+    const svg = document.getElementById('chartSvg');
+    const W = 600, H = 180, PAD = 10;
+    const startDay = Math.max(1, currentDay - 14);
+    const days = [];
+    for(let d = startDay; d <= currentDay; d++) days.push(d);
+    const vals = days.map(d => getSobrePrice(d));
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const range = (max - min) || 1;
+    const pts = vals.map((v,i)=>{
+      const x = PAD + (i/(vals.length-1 || 1)) * (W - PAD*2);
+      const y = H - PAD - ((v - min)/range) * (H - PAD*2);
+      return [x,y];
+    });
+    const trendUp = vals[vals.length-1] >= vals[0];
+    const lineColor = trendUp ? '#3ddc84' : '#ff5d5d';
+    const linePath = pts.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${H-PAD} L${pts[0][0].toFixed(1)},${H-PAD} Z`;
+    let gridLines = '';
+    for(let i=0;i<=3;i++){
+      const y = PAD + (i/3)*(H-PAD*2);
+      gridLines += `<line x1="${PAD}" y1="${y.toFixed(1)}" x2="${W-PAD}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    }
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="areaGradSobre" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <path d="${areaPath}" fill="url(#areaGradSobre)" stroke="none"/>
+      <path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="${lineColor}"/>`).join('')}
+    `;
+  }
+
+  document.getElementById('sobreCard').addEventListener('click', openSobreModal);
+
   // ---------- 4. RENDER GRID ----------
   const grid = document.getElementById('grid');
   const emptyMsg = document.getElementById('emptyMsg');
@@ -392,7 +575,7 @@
     el.innerHTML = `
       <div class="cardArt">
         <span class="rarityTag">${card.rarity==='common'?'Común':card.rarity==='rare'?'Rara':'Shiny'}</span>
-        ${card.icon}
+        <img src="${card.img}" alt="${card.name}" loading="lazy">
       </div>
       <div class="cardBody">
         <div class="cardName">${card.name}</div>
@@ -409,6 +592,7 @@
 
   function refreshAll(){
     document.getElementById('dayPillVal').textContent = currentDay;
+    refreshSobre();
     const q = searchInput.value.trim().toLowerCase();
     let list = CARDS.filter(c => {
       const matchQ = !q || c.name.toLowerCase().includes(q);
@@ -456,11 +640,7 @@
 
   function openModal(card){
     const t = trendInfo(card);
-    document.getElementById('modalArt').textContent = card.icon;
-    document.getElementById('modalArt').style.background =
-      card.rarity==='common' ? 'linear-gradient(160deg,#3a4053,#242938)' :
-      card.rarity==='rare' ? 'linear-gradient(160deg,#5a4620,#2c2412)' :
-      'linear-gradient(120deg,#3a2450,#1e3350,#502445)';
+    document.getElementById('modalArtImg').src = card.img;
     document.getElementById('modalName').textContent = card.name;
     document.getElementById('modalCat').textContent = card.cat;
     document.getElementById('modalEffect').textContent = card.effect;
@@ -521,3 +701,11 @@
 </script>
 </body>
 </html>
+"""
+
+HTML = HTML.replace("__IMG_JS__", IMG_JS)
+
+with open('/mnt/user-data/outputs/cardmarket.html', 'w', encoding='utf-8') as f:
+    f.write(HTML)
+
+print("OK", len(HTML), "chars")
